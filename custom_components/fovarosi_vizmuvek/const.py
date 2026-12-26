@@ -8,6 +8,11 @@ from typing import Final
 
 DOMAIN: Final = "fovarosi_vizmuvek"
 CONF_AREAS: Final = "areas"
+CONF_LANGUAGE: Final = "language"
+
+# A megjelenés nyelve nem a Home Assistant nyelvét követi, hanem ezt.
+LANGUAGES: Final[dict[str, str]] = {"hu": "Magyar", "en": "English"}
+DEFAULT_LANGUAGE: Final = "hu"
 
 BASE_URL: Final = "https://www.vizmuvek.hu"
 QUALITY_URL: Final = f"{BASE_URL}/hu/kezdolap/vizminoseg-vizkemenyseg"
@@ -25,7 +30,11 @@ FRONTEND_URL: Final = f"/{DOMAIN}"
 FRONTEND_DIR: Final = "frontend"
 FRONTEND_LOADER: Final = f"{FRONTEND_URL}/loader.js"
 
-ATTRIBUTION: Final = "Adatforrás: Fővárosi Vízművek Zrt. (vizmuvek.hu)"
+ATTRIBUTIONS: Final[dict[str, str]] = {
+    "hu": "Adatforrás: Fővárosi Vízművek Zrt. (vizmuvek.hu)",
+    "en": "Data: Budapest Waterworks (vizmuvek.hu)",
+}
+DEVICE_NAMES: Final[dict[str, str]] = {"hu": "Vízminőség", "en": "Water quality"}
 
 KEY_HARDNESS: Final = "kemenyseg"
 

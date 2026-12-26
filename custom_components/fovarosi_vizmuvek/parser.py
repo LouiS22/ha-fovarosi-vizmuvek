@@ -48,6 +48,12 @@ class Area:
     number: int | None
     values: dict[str, Measurement] = field(default_factory=dict)
 
+    def label(self, language: str) -> str:
+        """A terület neve a választott nyelven."""
+        if language == "en" and self.kind == "kerulet":
+            return f"Budapest, District {self.short.partition('.')[0]}"
+        return self.name
+
     def as_dict(self) -> dict[str, Any]:
         """JSON-ba írható alak."""
         return asdict(self)

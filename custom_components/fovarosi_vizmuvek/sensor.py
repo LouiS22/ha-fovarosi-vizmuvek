@@ -17,8 +17,9 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
-    ATTRIBUTION,
+    ATTRIBUTIONS,
     CONF_AREAS,
+    DEVICE_NAMES,
     DOMAIN,
     HARDNESS_OPTIONS,
     KEY_HARDNESS,
@@ -40,14 +41,12 @@ def _description(key: str, unit: str) -> SensorEntityDescription:
     if key == "vezetokepesseg":
         return SensorEntityDescription(
             key=key,
-            translation_key=key,
             device_class=SensorDeviceClass.CONDUCTIVITY,
             native_unit_of_measurement=UnitOfConductivity.MICROSIEMENS_PER_CM,
             state_class=SensorStateClass.MEASUREMENT,
         )
     return SensorEntityDescription(
         key=key,
-        translation_key=key,
         native_unit_of_measurement=unit,
         state_class=SensorStateClass.MEASUREMENT,
     )
@@ -58,7 +57,6 @@ DESCRIPTIONS = (
     _description(KEY_HARDNESS_DEGREE, "nk°"),
     SensorEntityDescription(
         key=KEY_HARDNESS_CATEGORY,
-        translation_key=KEY_HARDNESS_CATEGORY,
         device_class=SensorDeviceClass.ENUM,
         options=HARDNESS_OPTIONS,
     ),
@@ -84,7 +82,6 @@ class VizmuvekSensor(CoordinatorEntity[VizmuvekCoordinator], SensorEntity):
     """Egy terület egy paramétere."""
 
     _attr_has_entity_name = True
-    _attr_attribution = ATTRIBUTION
 
     def __init__(
         self,
@@ -101,10 +98,15 @@ class VizmuvekSensor(CoordinatorEntity[VizmuvekCoordinator], SensorEntity):
             if description.key in (KEY_HARDNESS_DEGREE, KEY_HARDNESS_CATEGORY)
             else description.key
         )
+        # A két nyelv külön fordítási kulcs, így a Home Assistant nyelvétől
+        # függetlenül a választott nyelv jelenik meg.
+        language = coordinator.language
+        self._attr_translation_key = f"{description.key}_{language}"
+        self._attr_attribution = ATTRIBUTIONS[language]
         self._attr_unique_id = f"{area.id}:{description.key}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, area.id)},
-            name=f"Vízminőség {area.name}",
+            name=f"{DEVICE_NAMES[language]} {area.label(language)}",
             manufacturer="Fővárosi Vízművek Zrt.",
             entry_type=DeviceEntryType.SERVICE,
             configuration_url=QUALITY_URL,

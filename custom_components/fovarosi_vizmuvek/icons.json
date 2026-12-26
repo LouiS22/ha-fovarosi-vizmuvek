@@ -1,18 +1,78 @@
 {
   "entity": {
     "sensor": {
-      "kemenyseg": { "default": "mdi:water-opacity" },
-      "kemenyseg_nk": { "default": "mdi:water-opacity" },
-      "kemenyseg_kategoria": { "default": "mdi:water-check" },
-      "nitrat": { "default": "mdi:sprout" },
-      "nitrit": { "default": "mdi:leaf" },
-      "ammonium": { "default": "mdi:molecule" },
-      "klor": { "default": "mdi:shield-check" },
-      "olom": { "default": "mdi:pipe" },
-      "arzen": { "default": "mdi:flask" },
-      "kalcium": { "default": "mdi:bone" },
-      "magnezium": { "default": "mdi:diamond-stone" },
-      "vezetokepesseg": { "default": "mdi:flash" }
+      "kemenyseg_hu": {
+        "default": "mdi:water-opacity"
+      },
+      "kemenyseg_en": {
+        "default": "mdi:water-opacity"
+      },
+      "kemenyseg_nk_hu": {
+        "default": "mdi:water-opacity"
+      },
+      "kemenyseg_nk_en": {
+        "default": "mdi:water-opacity"
+      },
+      "kemenyseg_kategoria_hu": {
+        "default": "mdi:water-check"
+      },
+      "kemenyseg_kategoria_en": {
+        "default": "mdi:water-check"
+      },
+      "nitrat_hu": {
+        "default": "mdi:sprout"
+      },
+      "nitrat_en": {
+        "default": "mdi:sprout"
+      },
+      "nitrit_hu": {
+        "default": "mdi:leaf"
+      },
+      "nitrit_en": {
+        "default": "mdi:leaf"
+      },
+      "ammonium_hu": {
+        "default": "mdi:molecule"
+      },
+      "ammonium_en": {
+        "default": "mdi:molecule"
+      },
+      "klor_hu": {
+        "default": "mdi:shield-check"
+      },
+      "klor_en": {
+        "default": "mdi:shield-check"
+      },
+      "olom_hu": {
+        "default": "mdi:pipe"
+      },
+      "olom_en": {
+        "default": "mdi:pipe"
+      },
+      "arzen_hu": {
+        "default": "mdi:flask"
+      },
+      "arzen_en": {
+        "default": "mdi:flask"
+      },
+      "kalcium_hu": {
+        "default": "mdi:bone"
+      },
+      "kalcium_en": {
+        "default": "mdi:bone"
+      },
+      "magnezium_hu": {
+        "default": "mdi:diamond-stone"
+      },
+      "magnezium_en": {
+        "default": "mdi:diamond-stone"
+      },
+      "vezetokepesseg_hu": {
+        "default": "mdi:flash"
+      },
+      "vezetokepesseg_en": {
+        "default": "mdi:flash"
+      }
     }
   }
 }

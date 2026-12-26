@@ -2,72 +2,193 @@
  * Vízminőség kártyák a „Fővárosi Vízművek vízminőség” integrációhoz.
  * Külső függőség nélkül; az integráció automatikusan betölti.
  */
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const DOMAIN = "fovarosi_vizmuvek";
 const DEFAULT_ACCENT = [37, 125, 224];
 
 /* ---------- Szótár ---------- */
 
-const PARAMS = {
-  kemenyseg: {
-    name: "Összes keménység", short: "Keménység", icon: "mdi:water-opacity",
-    desc: "Az oldott kalcium- és magnéziumsók mennyisége. Egészségügyi szempontból nem káros, de a keményebb víz erősebben vízkövesít.",
-  },
-  nitrat: {
-    name: "Nitrát", short: "Nitrát", icon: "mdi:sprout",
-    desc: "A nitrogén egyik oldott formája, jellemzően műtrágyázásból és szennyvízből kerülhet a vízbázisba.",
-  },
-  nitrit: {
-    name: "Nitrit", short: "Nitrit", icon: "mdi:leaf",
-    desc: "Ammóniumból vagy nitrátból keletkező nitrogénforma.",
-  },
-  ammonium: {
-    name: "Ammónium", short: "Ammónium", icon: "mdi:molecule",
-    desc: "Természetes eredetű is lehet, de szennyeződést is jelezhet.",
-  },
-  klor: {
-    name: "Szabad aktív klór", short: "Aktív klór", icon: "mdi:shield-check",
-    desc: "A fertőtlenítésből visszamaradó klór, amely a csőhálózatban is védi a vizet.",
-  },
-  olom: {
-    name: "Ólom", short: "Ólom", icon: "mdi:pipe",
-    desc: "Főként régi ólomcsövekből oldódhat ki, ezért az épület belső hálózata is befolyásolja. A határérték 2036-tól 5 µg/l.",
-  },
-  arzen: {
-    name: "Arzén", short: "Arzén", icon: "mdi:flask",
-    desc: "Többnyire földtani eredetű, a kőzetekből oldódik ki.",
-  },
-  kalcium: {
-    name: "Kalcium", short: "Kalcium", icon: "mdi:bone",
-    desc: "Ásványi anyag, a vízkeménység egyik összetevője.",
-  },
-  magnezium: {
-    name: "Magnézium", short: "Magnézium", icon: "mdi:diamond-stone",
-    desc: "Ásványi anyag, a vízkeménység másik összetevője.",
-  },
-  vezetokepesseg: {
-    name: "Vezetőképesség (20 °C)", short: "Vezetőképesség", icon: "mdi:flash",
-    desc: "Az összes oldott ásványi anyag mennyiségére utal.",
-  },
+const ICONS = {
+  kemenyseg: "mdi:water-opacity", nitrat: "mdi:sprout", nitrit: "mdi:leaf", ammonium: "mdi:molecule",
+  klor: "mdi:shield-check", olom: "mdi:pipe", arzen: "mdi:flask", kalcium: "mdi:bone",
+  magnezium: "mdi:diamond-stone", vezetokepesseg: "mdi:flash",
 };
-const PARAM_KEYS = Object.keys(PARAMS);
+const PARAM_KEYS = Object.keys(ICONS);
 
 const CATEGORIES = [
-  { key: "nagyon_lagy", name: "Nagyon lágy", from: 0, to: 40 },
-  { key: "lagy", name: "Lágy", from: 40, to: 80 },
-  { key: "kozepesen_kemeny", name: "Közepesen kemény", from: 80, to: 180 },
-  { key: "kemeny", name: "Kemény", from: 180, to: 300 },
-  { key: "nagyon_kemeny", name: "Nagyon kemény", from: 300, to: 350 },
+  { key: "nagyon_lagy", from: 0, to: 40 },
+  { key: "lagy", from: 40, to: 80 },
+  { key: "kozepesen_kemeny", from: 80, to: 180 },
+  { key: "kemeny", from: 180, to: 300 },
+  { key: "nagyon_kemeny", from: 300, to: 350 },
 ];
 const HARDNESS_MAX = 350;
 
 // Szorzók mg/l CaO-ról
 const HARDNESS_UNITS = {
-  cao: { label: "mg/l CaO", name: "Kalcium-oxid", factor: 1, digits: 0 },
-  nk: { label: "nk°", name: "Német keménységi fok", factor: 0.1, digits: 1 },
-  fh: { label: "fk°", name: "Francia keménységi fok", factor: 0.17848, digits: 1 },
-  mmol: { label: "mmol/l", name: "Millimol literenként", factor: 0.017832, digits: 2 },
+  cao: { factor: 1, digits: 0 },
+  nk: { factor: 0.1, digits: 1 },
+  fh: { factor: 0.17848, digits: 1 },
+  mmol: { factor: 0.017832, digits: 2 },
 };
+
+const TEXT = {
+  hu: {
+    locale: "hu-HU",
+    // név, rövid név, leírás
+    params: {
+      kemenyseg: ["Összes keménység", "Keménység", "Az oldott kalcium- és magnéziumsók mennyisége. Egészségügyi szempontból nem káros, de a keményebb víz erősebben vízkövesít."],
+      nitrat: ["Nitrát", "Nitrát", "A nitrogén egyik oldott formája, jellemzően műtrágyázásból és szennyvízből kerülhet a vízbázisba."],
+      nitrit: ["Nitrit", "Nitrit", "Ammóniumból vagy nitrátból keletkező nitrogénforma."],
+      ammonium: ["Ammónium", "Ammónium", "Természetes eredetű is lehet, de szennyeződést is jelezhet."],
+      klor: ["Szabad aktív klór", "Aktív klór", "A fertőtlenítésből visszamaradó klór, amely a csőhálózatban is védi a vizet."],
+      olom: ["Ólom", "Ólom", "Főként régi ólomcsövekből oldódhat ki, ezért az épület belső hálózata is befolyásolja. A határérték 2036-tól 5 µg/l."],
+      arzen: ["Arzén", "Arzén", "Többnyire földtani eredetű, a kőzetekből oldódik ki."],
+      kalcium: ["Kalcium", "Kalcium", "Ásványi anyag, a vízkeménység egyik összetevője."],
+      magnezium: ["Magnézium", "Magnézium", "Ásványi anyag, a vízkeménység másik összetevője."],
+      vezetokepesseg: ["Vezetőképesség (20 °C)", "Vezetőképesség", "Az összes oldott ásványi anyag mennyiségére utal."],
+    },
+    categories: { nagyon_lagy: "Nagyon lágy", lagy: "Lágy", kozepesen_kemeny: "Közepesen kemény", kemeny: "Kemény", nagyon_kemeny: "Nagyon kemény" },
+    tips: {
+      nagyon_lagy: "Alig képződik vízkő, a mosó- és mosogatószerből a legkisebb adag is elég.",
+      lagy: "Kevés vízkő képződik, a mosószerből a lágy vízre megadott adag elég.",
+      kozepesen_kemeny: "Mérsékelt vízkőképződés. A mosogatógép vízlágyítóját és a mosószer adagját erre az értékre érdemes állítani.",
+      kemeny: "Erősebb vízkőképződés. A vízforralót és a kávéfőzőt gyakrabban kell vízkőteleníteni, a mosogatógépben magasabb sófokozat kell.",
+      nagyon_kemeny: "Erős vízkőképződés, a háztartási gépeket rendszeresen kell vízkőteleníteni.",
+    },
+    // mértékegység, név
+    units: { cao: ["mg/l CaO", "Kalcium-oxid"], nk: ["nk°", "Német keménységi fok"], fh: ["fk°", "Francia keménységi fok"], mmol: ["mmol/l", "Millimol literenként"] },
+    // cím a kártyán, név és leírás a kártyaválasztóban
+    cards: {
+      attekintes: ["Vízminőség", "Vízminőség: áttekintés", "Vízcsepp a keménységgel és csempék a fő paraméterekhez"],
+      kemenyseg: ["Vízkeménység", "Vízminőség: vízkeménység", "Műszer vagy sáv, besorolással és átváltással"],
+      parameterek: ["Vízminőségi paraméterek", "Vízminőség: paraméterek", "Részletes lista határértékekkel és magyarázattal"],
+      osszehasonlitas: ["Területek összehasonlítása", "Vízminőség: összehasonlítás", "Kerületek és települések rangsora egy paraméter szerint"],
+      terkep: ["Vízminőségi térkép", "Vízminőség: térkép", "Budapest és környéke sematikus, színezett térképen"],
+      mini: ["Vízminőség", "Vízminőség: mini", "Egysoros összefoglaló"],
+    },
+    loading: "Vízminőségi adatok betöltése…",
+    notConfigured: "Előbb add hozzá a „Fővárosi Vízművek vízminőség” integrációt: Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása.",
+    unavailable: "A vízminőségi adatok most nem érhetők el. A kártya magától frissül, amint az integráció elindul.",
+    unknownArea: (id) => `Ismeretlen terület: ${id}. Válassz másikat a kártya szerkesztőjében.`,
+    noHardness: "Ehhez a területhez nincs keménységi adat.",
+    noData: "Ehhez a paraméterhez nincs adat.",
+    none: "nincs adat",
+    areaLabel: "Szolgáltatási terület", districts: "Budapesti kerületek", towns: "Települések", parameter: "Paraméter",
+    stale: (day) => `A vizmuvek.hu most nem érhető el, az adatok ekkoriak: ${day}`,
+    period: (from, to) => `Időszaki átlag: ${from} – ${to}`, fetched: (day) => `Lekérdezve: ${day}`,
+    source: "Forrás", company: "Fővárosi Vízművek",
+    below: "Kimutatási határ alatt", noLimit: "Határérték nélkül", outside: "Határértéken kívül", inRange: "Előírt tartományban",
+    share: (percent) => `A határérték ${percent}%-a`, limit: "Határérték", average: "Átlag",
+    bad: (count) => `${count} érték határértéken kívül`, good: (count) => `Mind a ${count} határértékes paraméter megfelel`,
+    hardness: "Vízkeménység", water: (category) => `${category} víz`, history: "Előzmények megnyitása",
+    highlighted: "Kiemelve", unit: "Mértékegység", shown: (count, all) => `${count} látható a(z) ${all} területből.`,
+    same: "Minden területen azonos", map: "Sematikus térkép",
+    editor: {
+      labels: {
+        title: "Cím", show_title: "Cím megjelenítése", area: "Kerület vagy település", language: "Nyelv / Language",
+        area_picker: "Területválasztó a kártyán", sync: "Összehangolás a többi kártyával",
+        style: "Stílus", accent: "Kiemelőszín", compact: "Tömör elrendezés", show_footer: "Időszak és forrás",
+        hardness_unit: "Keménység mértékegysége", parameters: "Megjelenített paraméterek", columns: "Oszlopok száma",
+        show_hero: "Vízcsepp a keménységgel", show_status: "Összesített megfelelőség", show_meter: "Határérték-sávok",
+        show_icons: "Ikonok", animate: "Hullámzó víz", layout: "Elrendezés", show_conversions: "Átváltás más mértékegységekre",
+        show_tip: "Háztartási tanács", show_limits: "Határértékek", parameter: "Paraméter",
+        parameter_picker: "Paraméterválasztó a kártyán", areas: "Összehasonlított területek", sort: "Sorrend",
+        max_items: "Legfeljebb ennyi terület", show_average: "Átlag vonala", show_limit: "Határérték vonala",
+        show_values: "Értékek a térképen", show_settlements: "Budapest környéki települések",
+      },
+      helpers: {
+        language: "Üresen hagyva az integrációban választott nyelv.",
+        sync: "Ha itt másik területet választasz, a többi összehangolt kártya is átvált rá.",
+        areas: "Üresen hagyva az összes terület szerepel.",
+        parameters: "A kiválasztás sorrendjében jelennek meg.",
+      },
+      content: "Tartalom", look: "Megjelenés",
+      auto: "Az integrációban elsőként kiválasztott",
+      layout: { iv: "Félköríves műszer", sav: "Vízszintes sáv" },
+      sort: { csokkeno: "Legnagyobb elöl", novekvo: "Legkisebb elöl", terulet: "Kerületek sorrendjében" },
+      style: { tema: "Home Assistant téma", melyviz: "Mélyvíz", pasztell: "Pasztell", uveg: "Üveg", atlatszo: "Átlátszó" },
+    },
+  },
+  en: {
+    locale: "en-GB",
+    params: {
+      kemenyseg: ["Total hardness", "Hardness", "The amount of dissolved calcium and magnesium salts. Not harmful to health, but harder water leaves more limescale."],
+      nitrat: ["Nitrate", "Nitrate", "A dissolved form of nitrogen that typically reaches water sources from fertilisers and sewage."],
+      nitrit: ["Nitrite", "Nitrite", "A form of nitrogen produced from ammonium or nitrate."],
+      ammonium: ["Ammonium", "Ammonium", "Can be of natural origin, but may also indicate contamination."],
+      klor: ["Free chlorine", "Free chlorine", "Chlorine left over from disinfection, which keeps protecting the water in the pipes."],
+      olom: ["Lead", "Lead", "Mostly dissolves from old lead pipes, so the plumbing of the building matters too. The limit will be 5 µg/l from 2036."],
+      arzen: ["Arsenic", "Arsenic", "Mostly of geological origin, dissolved from rocks."],
+      kalcium: ["Calcium", "Calcium", "A mineral, one of the components of water hardness."],
+      magnezium: ["Magnesium", "Magnesium", "A mineral, the other component of water hardness."],
+      vezetokepesseg: ["Conductivity (20 °C)", "Conductivity", "Indicates the total amount of dissolved minerals."],
+    },
+    categories: { nagyon_lagy: "Very soft", lagy: "Soft", kozepesen_kemeny: "Moderately hard", kemeny: "Hard", nagyon_kemeny: "Very hard" },
+    tips: {
+      nagyon_lagy: "Hardly any limescale. The smallest dose of detergent is enough.",
+      lagy: "Little limescale. Use the detergent dose given for soft water.",
+      kozepesen_kemeny: "Moderate limescale. Set your dishwasher's water softener and the detergent dose to this value.",
+      kemeny: "More limescale. Descale the kettle and coffee machine more often, and use a higher salt setting in the dishwasher.",
+      nagyon_kemeny: "Heavy limescale. Household appliances need regular descaling.",
+    },
+    units: { cao: ["mg/l CaO", "Calcium oxide"], nk: ["°dH", "German degrees"], fh: ["°fH", "French degrees"], mmol: ["mmol/l", "Millimoles per litre"] },
+    cards: {
+      attekintes: ["Water quality", "Water quality: overview", "Water drop with hardness and tiles for the main parameters"],
+      kemenyseg: ["Water hardness", "Water quality: hardness", "Gauge or bar with category and conversions"],
+      parameterek: ["Water quality parameters", "Water quality: parameters", "Detailed list with limits and explanations"],
+      osszehasonlitas: ["Compare areas", "Water quality: comparison", "Districts and towns ranked by one parameter"],
+      terkep: ["Water quality map", "Water quality: map", "Budapest and its surroundings on a coloured schematic map"],
+      mini: ["Water quality", "Water quality: mini", "One-line summary"],
+    },
+    loading: "Loading water quality data…",
+    notConfigured: "Add the “Fővárosi Vízművek vízminőség” integration first: Settings → Devices & services → Add integration.",
+    unavailable: "Water quality data is not available right now. The card refreshes by itself once the integration has started.",
+    unknownArea: (id) => `Unknown area: ${id}. Choose another one in the card editor.`,
+    noHardness: "There is no hardness data for this area.",
+    noData: "There is no data for this parameter.",
+    none: "no data",
+    areaLabel: "Service area", districts: "Budapest districts", towns: "Towns", parameter: "Parameter",
+    stale: (day) => `vizmuvek.hu can't be reached right now, this data is from ${day}`,
+    period: (from, to) => `Average for ${from} – ${to}`, fetched: (day) => `Retrieved: ${day}`,
+    source: "Source", company: "Budapest Waterworks",
+    below: "Below detection limit", noLimit: "No limit value", outside: "Outside the limit", inRange: "Within the required range",
+    share: (percent) => `${percent}% of the limit`, limit: "Limit", average: "Average",
+    bad: (count) => `${count} ${count === 1 ? "value" : "values"} outside the limit`, good: (count) => `All ${count} parameters with a limit comply`,
+    hardness: "Water hardness", water: (category) => `${category} water`, history: "Open history",
+    highlighted: "Highlighted", unit: "Unit", shown: (count, all) => `Showing ${count} of ${all} areas.`,
+    same: "The same in every area", map: "Schematic map",
+    editor: {
+      labels: {
+        title: "Title", show_title: "Show title", area: "District or town", language: "Nyelv / Language",
+        area_picker: "Area selector on the card", sync: "Sync with other cards",
+        style: "Style", accent: "Accent colour", compact: "Compact layout", show_footer: "Period and source",
+        hardness_unit: "Hardness unit", parameters: "Parameters shown", columns: "Number of columns",
+        show_hero: "Water drop with hardness", show_status: "Overall compliance", show_meter: "Limit bars",
+        show_icons: "Icons", animate: "Moving water", layout: "Layout", show_conversions: "Convert to other units",
+        show_tip: "Household tip", show_limits: "Limit values", parameter: "Parameter",
+        parameter_picker: "Parameter selector on the card", areas: "Areas to compare", sort: "Order",
+        max_items: "Maximum number of areas", show_average: "Average line", show_limit: "Limit line",
+        show_values: "Values on the map", show_settlements: "Towns around Budapest",
+      },
+      helpers: {
+        language: "Leave empty to use the language chosen in the integration.",
+        sync: "When you choose another area here, the other synced cards switch to it too.",
+        areas: "Leave empty to include every area.",
+        parameters: "Shown in the order you select them.",
+      },
+      content: "Content", look: "Appearance",
+      auto: "First one selected in the integration",
+      layout: { iv: "Semicircular gauge", sav: "Horizontal bar" },
+      sort: { csokkeno: "Highest first", novekvo: "Lowest first", terulet: "By district number" },
+      style: { tema: "Home Assistant theme", melyviz: "Deep water", pasztell: "Pastel", uveg: "Glass", atlatszo: "Transparent" },
+    },
+  },
+};
+
+/** A kártyán megadott nyelv, ennek híján az integrációban választott. */
+const languageOf = (config) =>
+  [config?.language, store.data?.language].find((code) => TEXT[code]) ?? "hu";
 
 /* Sematikus térkép: [oszlop, sor, rövid felirat]. A Duna a 2. és 3. oszlop között folyik. */
 const TILES = {
@@ -90,14 +211,20 @@ const TILES = {
 const esc = (text) =>
   String(text ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-const num = (value, digits) =>
-  value.toLocaleString("hu-HU", digits === undefined
+const num = (value, locale, digits) =>
+  value.toLocaleString(locale, digits === undefined
     ? { maximumFractionDigits: 3 }
     : { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
-const date = (iso) =>
+const date = (iso, locale) =>
   new Date(iso.length === 10 ? `${iso}T12:00:00` : iso)
-    .toLocaleDateString("hu-HU", { year: "numeric", month: "short", day: "numeric" });
+    .toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
+
+const roman = (area) => area.short.split(".")[0];
+const areaName = (area, lang) =>
+  lang === "en" && area.kind === "kerulet" ? `Budapest, District ${roman(area)}` : area.name;
+const areaShort = (area, lang) =>
+  lang === "en" && area.kind === "kerulet" ? `District ${roman(area)}` : area.short;
 
 const mix = (a, b, t) => a.map((channel, i) => Math.round(channel + (b[i] - channel) * t));
 const css = (rgb) => `rgb(${rgb.join(",")})`;
@@ -113,8 +240,6 @@ const inkOn = (rgb) => {
   const l = luminance(rgb);
   return 1.05 / (l + 0.05) >= (l + 0.05) / 0.053 ? "#fff" : "#0b0b0b";
 };
-
-const categoryOf = (area) => CATEGORIES.find((c) => c.key === area.hardness_category);
 
 /* ---------- Közös adatforrás ---------- */
 
@@ -147,6 +272,7 @@ const store = {
 
   publish(data) {
     this.data = data;
+    nameCards(languageOf());
     this.cards.forEach((card) => card.dataChanged());
   },
 };
@@ -293,12 +419,12 @@ ha-card.mini-card { padding: 12px 16px; gap: 8px; justify-content: center; }
 
 const COMMON_DEFAULTS = {
   title: "", show_title: true, area: "auto", area_picker: true, sync: false,
-  style: "tema", accent: DEFAULT_ACCENT, compact: false, show_footer: true, hardness_unit: "nk",
+  language: "", style: "tema", accent: DEFAULT_ACCENT, compact: false, show_footer: true, hardness_unit: "nk",
 };
 
 class VizCard extends HTMLElement {
   static defaults = {};
-  static heading = "Vízminőség";
+  static id = "";
 
   static fullDefaults() {
     return { ...COMMON_DEFAULTS, ...this.defaults };
@@ -317,7 +443,7 @@ class VizCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card lang="hu"></ha-card>`;
+    this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card></ha-card>`;
     this.card = this.shadowRoot.querySelector("ha-card");
     this.card.addEventListener("click", (ev) => this.onClick(ev));
     this.card.addEventListener("change", (ev) => this.onChange(ev));
@@ -333,17 +459,19 @@ class VizCard extends HTMLElement {
   }
 
   setConfig(config) {
-    if (!config) throw new Error("Hiányzó beállítás");
+    const say = (hu, en) => new Error(languageOf(config) === "en" ? en : hu);
+    if (!config) throw say("Hiányzó beállítás", "Missing configuration");
     const list = (value, name) => {
-      if (value !== undefined && !Array.isArray(value)) throw new Error(`A(z) „${name}” mezőnek listának kell lennie`);
+      if (value !== undefined && !Array.isArray(value)) throw say(`A(z) „${name}” mezőnek listának kell lennie`, `“${name}” must be a list`);
     };
     list(config.parameters, "parameters");
     list(config.areas, "areas");
     const unknown = [...(config.parameters ?? []), ...(config.parameter ? [config.parameter] : [])]
-      .find((key) => !PARAMS[key]);
-    if (unknown) throw new Error(`Ismeretlen paraméter: ${unknown}`);
+      .find((key) => !ICONS[key]);
+    if (unknown) throw say(`Ismeretlen paraméter: ${unknown}`, `Unknown parameter: ${unknown}`);
+    if (config.language && !TEXT[config.language]) throw new Error(`Ismeretlen nyelv / Unknown language: ${config.language}. hu, en`);
     this.config = { ...this.constructor.fullDefaults(), ...config };
-    if (!HARDNESS_UNITS[this.config.hardness_unit]) throw new Error("Ismeretlen keménységi mértékegység");
+    if (!HARDNESS_UNITS[this.config.hardness_unit]) throw say("Ismeretlen keménységi mértékegység", "Unknown hardness unit");
     this.areaId = null;
     this.parameter = this.config.parameter;
     this.render();
@@ -377,6 +505,36 @@ class VizCard extends HTMLElement {
     return 5;
   }
 
+  /* ----- Nyelv ----- */
+
+  get uiLang() {
+    return languageOf(this.config);
+  }
+
+  get t() {
+    return TEXT[this.uiLang];
+  }
+
+  num(value, digits) {
+    return num(value, this.t.locale, digits);
+  }
+
+  date(iso) {
+    return date(iso, this.t.locale);
+  }
+
+  name(area) {
+    return esc(areaName(area, this.uiLang));
+  }
+
+  category(area) {
+    return this.t.categories[area.hardness_category];
+  }
+
+  heading() {
+    return esc(this.config.title || this.t.cards[this.constructor.id][0]);
+  }
+
   /* ----- Adatelérés ----- */
 
   get area() {
@@ -391,13 +549,13 @@ class VizCard extends HTMLElement {
     if (!item) return null;
     const info = store.data.parameters[key];
     const unit = key === "kemenyseg" ? HARDNESS_UNITS[this.config.hardness_unit] : null;
-    const show = (value) => (unit ? num(value * unit.factor, unit.digits) : num(value));
+    const show = (value) => (unit ? this.num(value * unit.factor, unit.digits) : this.num(value));
     const over = info.limit !== null && item.value > info.limit;
     const under = info.minimum !== null && item.value < info.minimum && !item.below;
     return {
       value: item.value, below: item.below, limit: info.limit, minimum: info.minimum,
       number: `${item.below ? "< " : ""}${show(item.value)}`,
-      unit: unit ? unit.label : info.unit,
+      unit: unit ? this.t.units[this.config.hardness_unit][0] : info.unit,
       limitText: info.limit === null ? null
         : info.minimum !== null ? `${show(info.minimum)}–${show(info.limit)}` : show(info.limit),
       ratio: info.limit === null ? null : item.value / info.limit,
@@ -408,9 +566,9 @@ class VizCard extends HTMLElement {
   format(key, value) {
     if (key === "kemenyseg") {
       const unit = HARDNESS_UNITS[this.config.hardness_unit];
-      return num(value * unit.factor, unit.digits);
+      return this.num(value * unit.factor, unit.digits);
     }
-    return num(value, value >= 100 || Number.isInteger(value) ? 0 : 1);
+    return this.num(value, value >= 100 || Number.isInteger(value) ? 0 : 1);
   }
 
   /** Egyszínű skála 0…1 között; sötét háttéren a kis értékek sötétednek. */
@@ -484,6 +642,7 @@ class VizCard extends HTMLElement {
     Object.entries(vars).forEach(([name, value]) => this.card.style.setProperty(name, value));
 
     const focus = this.shadowRoot.activeElement?.dataset;
+    this.card.lang = this.uiLang;
     this.card.innerHTML = this.content();
     if (focus) {
       const same = Object.entries(focus).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join("");
@@ -494,48 +653,47 @@ class VizCard extends HTMLElement {
   content() {
     const message = (icon, text) => `<div class="msg"><ha-icon icon="${icon}"></ha-icon><span>${text}</span></div>`;
     const data = store.data;
-    if (!data) return message("mdi:water-sync", "Vízminőségi adatok betöltése…");
+    if (!data) return message("mdi:water-sync", this.t.loading);
     if (data.status === "not_configured") {
-      return message("mdi:water-plus", "Előbb add hozzá a „Fővárosi Vízművek vízminőség” integrációt: Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása.");
+      return message("mdi:water-plus", this.t.notConfigured);
     }
     if (data.status !== "ok") {
-      return message("mdi:water-off", "A vízminőségi adatok most nem érhetők el. A kártya magától frissül, amint az integráció elindul.");
+      return message("mdi:water-off", this.t.unavailable);
     }
-    if (!this.area) return message("mdi:map-marker-question", `Ismeretlen terület: ${esc(this.config.area)}. Válassz másikat a kártya szerkesztőjében.`);
+    if (!this.area) return message("mdi:map-marker-question", this.t.unknownArea(esc(this.config.area)));
     return `${this.header()}${this.body(this.area)}${this.footer()}`;
   }
 
   header(extra = "") {
-    const { show_title, title, area_picker } = this.config;
+    const { show_title, area_picker } = this.config;
     const picker = area_picker ? this.areaPicker() : "";
     if (!show_title && !picker && !extra) return "";
-    const heading = title || this.constructor.heading;
     return `<header>${show_title
-      ? `<h2>${esc(heading)}${area_picker ? "" : `<small>${esc(this.area.name)}</small>`}</h2>` : ""}${extra}${picker}</header>`;
+      ? `<h2>${this.heading()}${area_picker ? "" : `<small>${this.name(this.area)}</small>`}</h2>` : ""}${extra}${picker}</header>`;
   }
 
   areaPicker() {
     const group = (label, kind) => {
       const items = store.data.areas.filter((area) => area.kind === kind);
       return items.length ? `<optgroup label="${label}">${items.map((area) =>
-        `<option value="${esc(area.id)}" ${area === this.area ? "selected" : ""}>${esc(area.name)}</option>`).join("")}</optgroup>` : "";
+        `<option value="${esc(area.id)}" ${area === this.area ? "selected" : ""}>${this.name(area)}</option>`).join("")}</optgroup>` : "";
     };
-    return `<span class="pick"><select data-pick="area" aria-label="Szolgáltatási terület">${group("Budapesti kerületek", "kerulet")}${group("Települések", "telepules")}</select><ha-icon icon="mdi:chevron-down"></ha-icon></span>`;
+    return `<span class="pick"><select data-pick="area" aria-label="${this.t.areaLabel}">${group(this.t.districts, "kerulet")}${group(this.t.towns, "telepules")}</select><ha-icon icon="mdi:chevron-down"></ha-icon></span>`;
   }
 
   parameterPicker() {
-    return `<span class="pick"><select data-pick="parameter" aria-label="Paraméter">${PARAM_KEYS.map((key) =>
-      `<option value="${key}" ${key === this.parameter ? "selected" : ""}>${esc(PARAMS[key].name)}</option>`).join("")}</select><ha-icon icon="mdi:chevron-down"></ha-icon></span>`;
+    return `<span class="pick"><select data-pick="parameter" aria-label="${this.t.parameter}">${PARAM_KEYS.map((key) =>
+      `<option value="${key}" ${key === this.parameter ? "selected" : ""}>${this.t.params[key][0]}</option>`).join("")}</select><ha-icon icon="mdi:chevron-down"></ha-icon></span>`;
   }
 
   footer() {
     if (!this.config.show_footer) return "";
     const { details, stale, fetched_at, source_url } = store.data;
     const warning = stale
-      ? `<div class="warn"><ha-icon icon="mdi:cloud-alert"></ha-icon><span>A vizmuvek.hu most nem érhető el, az adatok ekkoriak: ${date(fetched_at)}</span></div>` : "";
+      ? `<div class="warn"><ha-icon icon="mdi:cloud-alert"></ha-icon><span>${this.t.stale(this.date(fetched_at))}</span></div>` : "";
     const period = details.period_from
-      ? `Időszaki átlag: ${date(details.period_from)} – ${date(details.period_to)}` : `Lekérdezve: ${date(fetched_at)}`;
-    return `<footer>${warning}${period}<br>Forrás: <a href="${esc(details.pdf_url ?? source_url)}" target="_blank" rel="noreferrer">Fővárosi Vízművek</a></footer>`;
+      ? this.t.period(this.date(details.period_from), this.date(details.period_to)) : this.t.fetched(this.date(fetched_at));
+    return `<footer>${warning}${period}<br>${this.t.source}: <a href="${esc(details.pdf_url ?? source_url)}" target="_blank" rel="noreferrer">${this.t.company}</a></footer>`;
   }
 
   meter(item) {
@@ -544,31 +702,31 @@ class VizCard extends HTMLElement {
   }
 
   limitNote(item) {
-    if (item.below) return "Kimutatási határ alatt";
-    if (item.limit === null) return "Határérték nélkül";
-    if (item.fails) return "Határértéken kívül";
-    if (item.minimum !== null) return "Előírt tartományban";
-    return `A határérték ${num(Math.max(1, Math.round(item.ratio * 100)))}%-a`;
+    if (item.below) return this.t.below;
+    if (item.limit === null) return this.t.noLimit;
+    if (item.fails) return this.t.outside;
+    if (item.minimum !== null) return this.t.inRange;
+    return this.t.share(this.num(Math.max(1, Math.round(item.ratio * 100))));
   }
 
   status(area) {
     const items = PARAM_KEYS.map((key) => this.read(area, key)).filter((item) => item && item.limit !== null);
     const bad = items.filter((item) => item.fails).length;
     return bad
-      ? `<span class="state nok"><ha-icon icon="mdi:alert-circle"></ha-icon>${bad} érték határértéken kívül</span>`
-      : `<span class="state ok"><ha-icon icon="mdi:check-circle"></ha-icon>Mind a ${items.length} határértékes paraméter megfelel</span>`;
+      ? `<span class="state nok"><ha-icon icon="mdi:alert-circle"></ha-icon>${this.t.bad(bad)}</span>`
+      : `<span class="state ok"><ha-icon icon="mdi:check-circle"></ha-icon>${this.t.good(items.length)}</span>`;
   }
 
   hardness(area, unitKey) {
     const unit = HARDNESS_UNITS[unitKey];
-    return { number: num(area.values.kemenyseg.value * unit.factor, unit.digits), unit: unit.label };
+    return { number: this.num(area.values.kemenyseg.value * unit.factor, unit.digits), unit: this.t.units[unitKey][0] };
   }
 }
 
 /* ---------- 1. Áttekintés ---------- */
 
 class OverviewCard extends VizCard {
-  static heading = "Vízminőség";
+  static id = "attekintes";
   static defaults = {
     parameters: ["nitrat", "nitrit", "ammonium", "klor", "olom", "arzen"],
     columns: 3, show_hero: true, show_status: true, show_meter: true, show_icons: true, animate: true,
@@ -582,8 +740,8 @@ class OverviewCard extends VizCard {
     const tiles = parameters.map((key) => {
       const item = this.read(area, key);
       if (!item) return "";
-      return `<button class="tile" data-info="${key}" title="${esc(PARAMS[key].desc)}">
-        <span class="n">${show_icons ? `<ha-icon icon="${PARAMS[key].icon}"></ha-icon>` : ""}<span>${esc(PARAMS[key].short)}</span></span>
+      return `<button class="tile" data-info="${key}" title="${esc(this.t.params[key][2])}">
+        <span class="n">${show_icons ? `<ha-icon icon="${ICONS[key]}"></ha-icon>` : ""}<span>${this.t.params[key][1]}</span></span>
         <span class="v">${item.number} <span class="unit">${esc(item.unit)}</span></span>
         ${show_meter ? this.meter(item) : ""}<span class="s">${this.limitNote(item)}</span></button>`;
     }).join("");
@@ -595,7 +753,6 @@ class OverviewCard extends VizCard {
   hero(area) {
     const value = this.read(area, "kemenyseg");
     const other = this.hardness(area, this.config.hardness_unit === "cao" ? "nk" : "cao");
-    const category = categoryOf(area);
     const level = 122 - Math.min(1, value.value / HARDNESS_MAX) * 104;
     const wave = (y, shift) => `M${-shift} ${y} ${"q12.5 -7 25 0 t25 0 t25 0 t25 0 ".repeat(3)} V140 H${-shift} Z`;
     return `<button class="hero" data-info="kemenyseg">
@@ -604,38 +761,30 @@ class OverviewCard extends VizCard {
           <path class="wave" style="animation-duration:8s" d="${wave(level - 3, 30)}" fill="var(--fill)" opacity=".45"/>
           <path class="wave" d="${wave(level, 0)}" fill="var(--fill)"/></g>
         <path d="M28 82c0 13 8 22 18 25" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/></svg>
-      <span><span class="label">Vízkeménység</span><br><span class="big">${value.number} <span class="unit">${value.unit}</span></span><br>
-        <span class="cat"><b>${category.name}</b>, <span style="white-space:nowrap">${other.number} ${other.unit}</span></span></span></button>`;
+      <span><span class="label">${this.t.hardness}</span><br><span class="big">${value.number} <span class="unit">${value.unit}</span></span><br>
+        <span class="cat"><b>${this.category(area)}</b>, <span style="white-space:nowrap">${other.number} ${other.unit}</span></span></span></button>`;
   }
 }
 
 /* ---------- 2. Vízkeménység ---------- */
 
-const HARDNESS_TIPS = {
-  nagyon_lagy: "Alig képződik vízkő, a mosó- és mosogatószerből a legkisebb adag is elég.",
-  lagy: "Kevés vízkő képződik, a mosószerből a lágy vízre megadott adag elég.",
-  kozepesen_kemeny: "Mérsékelt vízkőképződés. A mosogatógép vízlágyítóját és a mosószer adagját erre az értékre érdemes állítani.",
-  kemeny: "Erősebb vízkőképződés. A vízforralót és a kávéfőzőt gyakrabban kell vízkőteleníteni, a mosogatógépben magasabb sófokozat kell.",
-  nagyon_kemeny: "Erős vízkőképződés, a háztartási gépeket rendszeresen kell vízkőteleníteni.",
-};
-
 class HardnessCard extends VizCard {
-  static heading = "Vízkeménység";
+  static id = "kemenyseg";
   static defaults = { layout: "iv", show_conversions: true, show_tip: true };
 
   getCardSize() { return 6; }
   getGridOptions() { return { columns: 6, min_columns: 6 }; }
 
   body(area) {
-    if (!area.values.kemenyseg) return `<p class="tip">Ehhez a területhez nincs keménységi adat.</p>`;
-    const category = categoryOf(area);
-    const conversions = Object.entries(HARDNESS_UNITS).map(([key, unit]) => {
-      const { number } = this.hardness(area, key);
-      return `<div><dt>${unit.name}</dt><dd>${number} ${unit.label}</dd></div>`;
+    if (!area.values.kemenyseg) return `<p class="tip">${this.t.noHardness}</p>`;
+    const category = this.category(area);
+    const conversions = Object.keys(HARDNESS_UNITS).map((key) => {
+      const { number, unit } = this.hardness(area, key);
+      return `<div><dt>${this.t.units[key][1]}</dt><dd>${number} ${unit}</dd></div>`;
     }).join("");
-    return `<button data-info="kemenyseg" aria-label="Vízkeménység: ${this.read(area, "kemenyseg").number} ${this.read(area, "kemenyseg").unit}, ${category.name}">
+    return `<button data-info="kemenyseg" aria-label="${this.t.hardness}: ${this.read(area, "kemenyseg").number} ${this.read(area, "kemenyseg").unit}, ${category}">
       ${this.config.layout === "sav" ? this.scale(area, category) : this.gauge(area, category)}</button>
-      ${this.config.show_tip ? `<p class="tip">${HARDNESS_TIPS[category.key]}</p>` : ""}
+      ${this.config.show_tip ? `<p class="tip">${this.t.tips[area.hardness_category]}</p>` : ""}
       ${this.config.show_conversions ? `<dl class="conv">${conversions}</dl>` : ""}`;
   }
 
@@ -645,7 +794,7 @@ class HardnessCard extends VizCard {
 
   tick(value) {
     const unit = HARDNESS_UNITS[this.config.hardness_unit];
-    return num(value * unit.factor, unit.digits === 2 ? 1 : 0);
+    return this.num(value * unit.factor, unit.digits === 2 ? 1 : 0);
   }
 
   gauge(area, category) {
@@ -657,7 +806,7 @@ class HardnessCard extends VizCard {
     };
     const gap = 0.009;
     const arcs = CATEGORIES.map((c, i) => `<path d="M${point(c.from, r, i ? -gap : 0)} A${r} ${r} 0 0 1 ${point(c.to, r, i < 4 ? gap : 0)}"
-      fill="none" stroke="${this.color(i)}" stroke-width="22"><title>${c.name}</title></path>`).join("");
+      fill="none" stroke="${this.color(i)}" stroke-width="22"><title>${this.t.categories[c.key]}</title></path>`).join("");
     const ticks = CATEGORIES.slice(1).map((c) => {
       const [x, y] = point(c.from, r + 23).split(" ");
       return `<text x="${x}" y="${Number(y) + 4}" text-anchor="middle">${this.tick(c.from)}</text>`;
@@ -668,14 +817,14 @@ class HardnessCard extends VizCard {
       <circle cx="${px}" cy="${py}" r="15" fill="var(--ink)" stroke="var(--surface)" stroke-width="4"/>
       <text class="g-num" x="${cx}" y="122" text-anchor="middle">${value.number}</text>
       <text x="${cx}" y="141" text-anchor="middle" style="font-size:13px">${value.unit}</text>
-      <text class="g-cat" x="${cx}" y="168" text-anchor="middle">${category.name}</text></svg>`;
+      <text class="g-cat" x="${cx}" y="168" text-anchor="middle">${category}</text></svg>`;
   }
 
   scale(area, category) {
     const value = this.read(area, "kemenyseg");
     const at = (v) => (Math.min(v, HARDNESS_MAX) / HARDNESS_MAX) * 100;
-    return `<div class="scale"><div class="top"><b>${value.number} <span class="unit" style="font-size:1rem">${value.unit}</span></b><span>${category.name}</span></div>
-      <div class="bar">${CATEGORIES.map((c, i) => `<span title="${c.name}" style="flex:${c.to - c.from};background:${this.color(i)}"></span>`).join("")}
+    return `<div class="scale"><div class="top"><b>${value.number} <span class="unit" style="font-size:1rem">${value.unit}</span></b><span>${category}</span></div>
+      <div class="bar">${CATEGORIES.map((c, i) => `<span title="${this.t.categories[c.key]}" style="flex:${c.to - c.from};background:${this.color(i)}"></span>`).join("")}
         <i class="pin" style="left:${at(value.value)}%"></i></div>
       <div class="ticks">${CATEGORIES.slice(1).map((c) => `<span style="left:${at(c.from)}%">${this.tick(c.from)}</span>`).join("")}</div></div>`;
   }
@@ -684,7 +833,7 @@ class HardnessCard extends VizCard {
 /* ---------- 3. Részletes paraméterlista ---------- */
 
 class ParametersCard extends VizCard {
-  static heading = "Vízminőségi paraméterek";
+  static id = "parameterek";
   static defaults = { parameters: PARAM_KEYS, show_meter: true, show_limits: true, show_icons: true };
 
   getCardSize() { return 9; }
@@ -698,12 +847,12 @@ class ParametersCard extends VizCard {
       const open = this.open === key;
       const hasEntity = store.data.entities[area.id]?.[key];
       return `<div class="row"><button data-toggle="${key}" aria-expanded="${open}">
-        ${show_icons ? `<ha-icon icon="${PARAMS[key].icon}"></ha-icon>` : "<span></span>"}
-        <span>${esc(PARAMS[key].name)}</span>
+        ${show_icons ? `<ha-icon icon="${ICONS[key]}"></ha-icon>` : "<span></span>"}
+        <span>${this.t.params[key][0]}</span>
         <span class="val">${item.number} <span class="unit">${esc(item.unit)}</span></span>
         ${show_meter ? this.meter(item) : ""}
-        ${show_limits ? `<span class="lim"><span class="${item.fails ? "bad" : ""}">${this.limitNote(item)}</span>${item.limitText ? `<span>Határérték: ${item.limitText} ${esc(item.unit)}</span>` : ""}</span>` : ""}
-        </button>${open ? `<div class="more">${esc(PARAMS[key].desc)}${hasEntity ? `<button data-info="${key}">Előzmények megnyitása</button>` : ""}</div>` : ""}</div>`;
+        ${show_limits ? `<span class="lim"><span class="${item.fails ? "bad" : ""}">${this.limitNote(item)}</span>${item.limitText ? `<span>${this.t.limit}: ${item.limitText} ${esc(item.unit)}</span>` : ""}</span>` : ""}
+        </button>${open ? `<div class="more">${this.t.params[key][2]}${hasEntity ? `<button data-info="${key}">${this.t.history}</button>` : ""}</div>` : ""}</div>`;
     }).join("")}</div>`;
   }
 
@@ -719,7 +868,7 @@ class ParametersCard extends VizCard {
 /* ---------- 4. Összehasonlítás ---------- */
 
 class CompareCard extends VizCard {
-  static heading = "Területek összehasonlítása";
+  static id = "osszehasonlitas";
   static defaults = {
     parameter: "kemenyseg", parameter_picker: true, area_picker: false, areas: [],
     sort: "csokkeno", max_items: 12, show_average: true, show_limit: false,
@@ -729,10 +878,9 @@ class CompareCard extends VizCard {
   getGridOptions() { return { columns: 12, min_columns: 6 }; }
 
   header() {
-    const { parameter_picker, show_title, title } = this.config;
-    const name = PARAMS[this.parameter].name;
+    const { parameter_picker, show_title } = this.config;
     if (!show_title && !parameter_picker && !this.config.area_picker) return "";
-    return `<header>${show_title ? `<h2>${esc(title || this.constructor.heading)}<small>${parameter_picker ? "Kiemelve: " + esc(this.area.name) : esc(name)}</small></h2>` : ""}
+    return `<header>${show_title ? `<h2>${this.heading()}<small>${parameter_picker ? `${this.t.highlighted}: ${this.name(this.area)}` : this.t.params[this.parameter][0]}</small></h2>` : ""}
       ${parameter_picker ? this.parameterPicker() : ""}${this.config.area_picker ? this.areaPicker() : ""}</header>`;
   }
 
@@ -742,7 +890,7 @@ class CompareCard extends VizCard {
     const all = store.data.areas
       .filter((area) => area.values[key] && (!wanted.length || wanted.includes(area.id) || area === current))
       .map((area) => ({ area, item: this.read(area, key) }));
-    if (!all.length) return `<p class="tip">Ehhez a paraméterhez nincs adat.</p>`;
+    if (!all.length) return `<p class="tip">${this.t.noData}</p>`;
     const weight = ({ item }) => item.value - (item.below ? 1e-6 : 0);
     if (sort === "csokkeno") all.sort((a, b) => weight(b) - weight(a));
     if (sort === "novekvo") all.sort((a, b) => weight(a) - weight(b));
@@ -760,24 +908,24 @@ class CompareCard extends VizCard {
     const average = all.every(({ item }) => !item.below) && all.length > 1
       ? all.reduce((sum, { item }) => sum + item.value, 0) / all.length : null;
     const refs = [];
-    if (show_average && average !== null) refs.push([average, `Átlag: ${this.format(key, average)}`]);
-    if (show_limit && limit !== null) refs.push([limit, `Határérték: ${this.format(key, limit)}`]);
+    if (show_average && average !== null) refs.push([average, `${this.t.average}: ${this.format(key, average)}`]);
+    if (show_limit && limit !== null) refs.push([limit, `${this.t.limit}: ${this.format(key, limit)}`]);
     const refRow = refs.map(([value, label]) =>
       `<span style="${value / top > 0.6 ? `right:calc(100% - ${width(value).slice(5, -1)})` : `left:${width(value)}`}">${label}</span>`);
     // Két vonalnál külön sorba kerülnek a feliratok, hogy ne fedjék egymást.
     const heads = refRow.map((html) => `<div class="ref">${html}</div>`).join("");
     const rows = shown.map(({ area, item }) => {
       const cls = `${area === current ? "hot" : ""} ${item.below ? "dim" : ""}`;
-      const label = `${area.name}: ${item.number} ${item.unit}`;
-      return `<span class="bl ${cls}">${esc(area.short)}</span>
+      const label = `${areaName(area, this.uiLang)}: ${item.number} ${item.unit}`;
+      return `<span class="bl ${cls}">${esc(areaShort(area, this.uiLang))}</span>
         <button class="bt ${cls}" data-area="${esc(area.id)}" title="${esc(label)}" aria-label="${esc(label)}"><i style="width:${width(item.value)}"></i><em>${item.number}</em></button>`;
     }).join("");
     const first = heads ? refs.length + 1 : 1;
     const lines = refs.length ? `<div class="reflayer" style="grid-row:${first} / span ${shown.length}">${refs.map(([value]) =>
       `<span class="refline" style="left:${width(value)}"></span>`).join("")}</div>` : "";
     const placed = this.place(heads, rows, lines, refs.length);
-    const note = shown.length < all.length ? ` ${shown.length} látható a(z) ${all.length} területből.` : "";
-    return `<div class="bars">${placed}</div><p class="tip" style="font-size:.75rem">Mértékegység: ${esc(unit)}.${note}</p>`;
+    const note = shown.length < all.length ? ` ${this.t.shown(shown.length, all.length)}` : "";
+    return `<div class="bars">${placed}</div><p class="tip" style="font-size:.75rem">${this.t.unit}: ${esc(unit)}.${note}</p>`;
   }
 
   /** A sorok rácspozíciója kézzel megadva, hogy a vonalak rájuk kerülhessenek. */
@@ -796,16 +944,16 @@ class CompareCard extends VizCard {
 /* ---------- 5. Sematikus térkép ---------- */
 
 class MapCard extends VizCard {
-  static heading = "Vízminőségi térkép";
+  static id = "terkep";
   static defaults = { parameter: "kemenyseg", parameter_picker: true, area_picker: false, show_values: true, show_settlements: true };
 
   getCardSize() { return 10; }
   getGridOptions() { return { columns: 12, min_columns: 6 }; }
 
   header() {
-    const { parameter_picker, show_title, title, area_picker } = this.config;
+    const { parameter_picker, show_title, area_picker } = this.config;
     if (!show_title && !parameter_picker && !area_picker) return "";
-    return `<header>${show_title ? `<h2>${esc(title || this.constructor.heading)}${parameter_picker ? "" : `<small>${esc(PARAMS[this.parameter].name)}</small>`}</h2>` : ""}
+    return `<header>${show_title ? `<h2>${this.heading()}${parameter_picker ? "" : `<small>${this.t.params[this.parameter][0]}</small>`}</h2>` : ""}
       ${parameter_picker ? this.parameterPicker() : ""}${area_picker ? this.areaPicker() : ""}</header>`;
   }
 
@@ -814,7 +962,7 @@ class MapCard extends VizCard {
     const { show_values, show_settlements } = this.config;
     const areas = store.data.areas.filter((area) => show_settlements || area.kind === "kerulet");
     const values = areas.map((area) => this.read(area, key)).filter(Boolean);
-    if (!values.length) return `<p class="tip">Ehhez a paraméterhez nincs adat.</p>`;
+    if (!values.length) return `<p class="tip">${this.t.noData}</p>`;
     const min = values.reduce((a, b) => (b.value < a.value ? b : a));
     const max = values.reduce((a, b) => (b.value > a.value ? b : a));
     const span = max.value - min.value;
@@ -838,10 +986,11 @@ class MapCard extends VizCard {
       const rgb = item ? this.ramp(span ? (item.value - min.value) / span : 0.35) : this.dark ? [70, 74, 80] : [226, 228, 231];
       const ink = inkOn(rgb);
       const [px, py] = [x(col), y(row)];
-      const text = label ?? area.short.replace(" kerület", "").replace(".", "");
+      const text = label ?? roman(area);
+      const full = `${this.name(area)}: ${item ? `${item.number} ${esc(item.unit)}` : this.t.none}`;
       const isCurrent = area === current;
-      return `<g role="button" tabindex="0" data-area="${esc(area.id)}" aria-pressed="${isCurrent}" aria-label="${esc(area.name)}: ${item ? `${item.number} ${esc(item.unit)}` : "nincs adat"}">
-        <title>${esc(area.name)}: ${item ? `${item.number} ${esc(item.unit)}` : "nincs adat"}</title>
+      return `<g role="button" tabindex="0" data-area="${esc(area.id)}" aria-pressed="${isCurrent}" aria-label="${full}">
+        <title>${full}</title>
         <rect x="${px}" y="${py}" width="${size}" height="${size}" rx="11" fill="${css(rgb)}" ${isCurrent ? 'stroke="var(--ink)" stroke-width="3.5"' : ""}/>
         <text class="t1 ${label ? "long" : ""}" x="${px + size / 2}" y="${py + (show_values ? 27 : 34)}" fill="${ink}">${esc(text)}</text>
         ${show_values && item ? `<text class="t2" x="${px + size / 2}" y="${py + 43}" fill="${ink}">${item.number}</text>` : ""}</g>`;
@@ -850,18 +999,18 @@ class MapCard extends VizCard {
     const others = areas.filter((area) => !TILES[area.id]);
     const gradient = [0, 0.25, 0.5, 0.75, 1].map((t) => css(this.ramp(t))).join(",");
     const item = this.read(current, key);
-    return `<svg class="map" viewBox="0 0 ${w} ${h}" role="group" aria-label="Sematikus térkép"><path class="river" d="${path}"/>${tiles}</svg>
-      ${others.length ? `<div class="others">${others.map((area) => `<button data-area="${esc(area.id)}">${esc(area.name)}: ${this.read(area, key)?.number ?? "–"}</button>`).join("")}</div>` : ""}
+    return `<svg class="map" viewBox="0 0 ${w} ${h}" role="group" aria-label="${this.t.map}"><path class="river" d="${path}"/>${tiles}</svg>
+      ${others.length ? `<div class="others">${others.map((area) => `<button data-area="${esc(area.id)}">${this.name(area)}: ${this.read(area, key)?.number ?? "–"}</button>`).join("")}</div>` : ""}
       ${span ? `<div class="legend"><span>${min.number}</span><i style="background:linear-gradient(90deg,${gradient})"></i><span>${max.number} ${esc(max.unit)}</span></div>`
-        : `<div class="legend">Minden területen azonos: ${max.number} ${esc(max.unit)}</div>`}
-      <button class="detail" data-info="${key}"><span>${esc(current.name)}</span><b>${item ? `${item.number} ${esc(item.unit)}` : "Nincs adat"}</b></button>`;
+        : `<div class="legend">${this.t.same}: ${max.number} ${esc(max.unit)}</div>`}
+      <button class="detail" data-info="${key}"><span>${this.name(current)}</span><b>${item ? `${item.number} ${esc(item.unit)}` : this.t.none}</b></button>`;
   }
 }
 
 /* ---------- 6. Mini ---------- */
 
 class MiniCard extends VizCard {
-  static heading = "Vízminőség";
+  static id = "mini";
   static cardClass = "mini-card";
   static defaults = { parameters: ["nitrat", "olom"], area_picker: false, show_title: false, show_footer: false };
 
@@ -872,10 +1021,10 @@ class MiniCard extends VizCard {
     const hardness = area.values.kemenyseg && this.read(area, "kemenyseg");
     const chips = this.config.parameters.map((key) => {
       const item = this.read(area, key);
-      return item ? `<button data-info="${key}"><small>${esc(PARAMS[key].short)}</small><b>${item.number} <span class="unit">${esc(item.unit)}</span></b></button>` : "";
+      return item ? `<button data-info="${key}"><small>${this.t.params[key][1]}</small><b>${item.number} <span class="unit">${esc(item.unit)}</span></b></button>` : "";
     }).join("");
     return `<div class="mini"><span class="ico"><ha-icon icon="mdi:water"></ha-icon></span>
-      <button class="txt" data-info="kemenyseg"><b>${esc(area.name)}</b><span>${hardness ? `${categoryOf(area).name} víz, ${hardness.number} ${hardness.unit}` : "Vízminőség"}</span></button>
+      <button class="txt" data-info="kemenyseg"><b>${this.name(area)}</b><span>${hardness ? `${this.t.water(this.category(area))}, ${hardness.number} ${hardness.unit}` : this.t.cards.mini[0]}</span></button>
       ${chips ? `<div class="chips">${chips}</div>` : ""}</div>`;
   }
 }
@@ -884,39 +1033,26 @@ class MiniCard extends VizCard {
 
 const option = (value, label) => ({ value, label });
 const dropdown = (options, extra = {}) => ({ select: { mode: "dropdown", options, ...extra } });
-const parameterOptions = PARAM_KEYS.map((key) => option(key, PARAMS[key].name));
-
-const LABELS = {
-  title: "Cím", show_title: "Cím megjelenítése", area: "Kerület vagy település",
-  area_picker: "Területválasztó a kártyán", sync: "Összehangolás a többi kártyával",
-  style: "Stílus", accent: "Kiemelőszín", compact: "Tömör elrendezés", show_footer: "Időszak és forrás",
-  hardness_unit: "Keménység mértékegysége", parameters: "Megjelenített paraméterek", columns: "Oszlopok száma",
-  show_hero: "Vízcsepp a keménységgel", show_status: "Összesített megfelelőség", show_meter: "Határérték-sávok",
-  show_icons: "Ikonok", animate: "Hullámzó víz", layout: "Elrendezés", show_conversions: "Átváltás más mértékegységekre",
-  show_tip: "Háztartási tanács", show_limits: "Határértékek", parameter: "Paraméter",
-  parameter_picker: "Paraméterválasztó a kártyán", areas: "Összehasonlított területek", sort: "Sorrend",
-  max_items: "Legfeljebb ennyi terület", show_average: "Átlag vonala", show_limit: "Határérték vonala",
-  show_values: "Értékek a térképen", show_settlements: "Budapest környéki települések",
-  look: "Megjelenés", content: "Tartalom",
-};
-const HELPERS = {
-  sync: "Ha itt másik területet választasz, a többi összehangolt kártya is átvált rá.",
-  areas: "Üresen hagyva az összes terület szerepel.",
-  parameters: "A kiválasztás sorrendjében jelennek meg.",
-};
-
 const flag = (name) => ({ name, selector: { boolean: {} } });
-const FIELDS = {
-  parameters: { name: "parameters", selector: dropdown(parameterOptions, { multiple: true }) },
-  parameter: { name: "parameter", selector: dropdown(parameterOptions) },
-  columns: { name: "columns", selector: { number: { min: 1, max: 5, mode: "slider" } } },
-  max_items: { name: "max_items", selector: { number: { min: 3, max: 40, mode: "slider" } } },
-  layout: { name: "layout", selector: dropdown([option("iv", "Félköríves műszer"), option("sav", "Vízszintes sáv")]) },
-  sort: { name: "sort", selector: dropdown([option("csokkeno", "Legnagyobb elöl"), option("novekvo", "Legkisebb elöl"), option("terulet", "Kerületek sorrendjében")]) },
+const entries = (labels) => Object.entries(labels).map(([value, label]) => option(value, label));
+
+/** Az egyszerű kapcsolóktól eltérő mezők; ami itt nincs, az kapcsoló. */
+const fieldsFor = (t) => {
+  const parameters = PARAM_KEYS.map((key) => option(key, t.params[key][0]));
+  const selectors = {
+    parameters: dropdown(parameters, { multiple: true }),
+    parameter: dropdown(parameters),
+    columns: { number: { min: 1, max: 5, mode: "slider" } },
+    max_items: { number: { min: 3, max: 40, mode: "slider" } },
+    layout: dropdown(entries(t.editor.layout)),
+    sort: dropdown(entries(t.editor.sort)),
+  };
+  return Object.fromEntries(Object.entries(selectors).map(([name, selector]) => [name, { name, selector }]));
 };
 
 class CardEditor extends HTMLElement {
   setConfig(config) {
+    if (languageOf(config) !== languageOf(this.config)) this.schemaCache = null;
     this.config = config;
     this.update();
   }
@@ -946,29 +1082,30 @@ class CardEditor extends HTMLElement {
   }
 
   schema() {
-    const areas = (store.data?.areas ?? []).map((area) => option(area.id, area.name));
+    const lang = languageOf(this.config);
+    const t = TEXT[lang];
+    const fixed = fieldsFor(t);
+    const areas = (store.data?.areas ?? []).map((area) => option(area.id, areaName(area, lang)));
     const own = Object.keys(this.cardClass.defaults).filter((key) => !(key in COMMON_DEFAULTS));
     const fields = own.map((key) => key === "areas"
-      ? { name: "areas", selector: dropdown(areas, { multiple: true }) } : FIELDS[key] ?? flag(key));
+      ? { name: "areas", selector: dropdown(areas, { multiple: true }) } : fixed[key] ?? flag(key));
     const isFlag = (field) => "boolean" in field.selector;
     const grid = (items) => ({ type: "grid", name: "", schema: items });
     return [
-      { name: "area", selector: dropdown([option("auto", "Az integrációban elsőként kiválasztott"), ...areas]) },
+      { name: "area", selector: dropdown([option("auto", t.editor.auto), ...areas]) },
       ...fields.filter((field) => !isFlag(field)),
-      { name: "hardness_unit", selector: dropdown(Object.entries(HARDNESS_UNITS).map(([key, unit]) => option(key, `${unit.label} (${unit.name.toLowerCase()})`))) },
+      { name: "hardness_unit", selector: dropdown(Object.entries(t.units).map(([key, [unit, name]]) => option(key, `${name} (${unit})`))) },
       {
-        type: "expandable", name: "", title: "Tartalom", icon: "mdi:format-list-checks",
+        type: "expandable", name: "", title: t.editor.content, icon: "mdi:format-list-checks",
         schema: [grid([...fields.filter(isFlag), flag("area_picker"), flag("sync"), flag("show_footer")])],
       },
       {
-        type: "expandable", name: "", title: "Megjelenés", icon: "mdi:palette",
+        type: "expandable", name: "", title: t.editor.look, icon: "mdi:palette",
         schema: [
+          { name: "language", selector: dropdown([option("hu", "Magyar"), option("en", "English")]) },
           { name: "title", selector: { text: {} } },
           grid([
-            { name: "style", selector: dropdown([
-              option("tema", "Home Assistant téma"), option("melyviz", "Mélyvíz"), option("pasztell", "Pasztell"),
-              option("uveg", "Üveg"), option("atlatszo", "Átlátszó"),
-            ]) },
+            { name: "style", selector: dropdown(entries(t.editor.style)) },
             { name: "accent", selector: { color_rgb: {} } },
             flag("show_title"), flag("compact"),
           ]),
@@ -981,12 +1118,13 @@ class CardEditor extends HTMLElement {
     if (!this._hass || !this.config || !this.cardClass) return;
     if (!this.form) {
       this.form = document.createElement("ha-form");
-      this.form.computeLabel = (field) => LABELS[field.name] ?? field.title ?? "";
-      this.form.computeHelper = (field) => HELPERS[field.name];
       this.form.addEventListener("value-changed", (ev) => this.changed(ev));
       this.append(this.form);
     }
     this.schemaCache ??= this.schema();
+    const { labels, helpers } = TEXT[languageOf(this.config)].editor;
+    this.form.computeLabel = (field) => labels[field.name] ?? field.title ?? "";
+    this.form.computeHelper = (field) => helpers[field.name];
     this.form.hass = this._hass;
     this.form.schema = this.schemaCache;
     this.form.data = { ...this.defaults, ...this.config };
@@ -1003,21 +1141,25 @@ class CardEditor extends HTMLElement {
 
 /* ---------- Regisztráció ---------- */
 
-const CARDS = [
-  ["vizmuvek-attekintes-card", OverviewCard, "Vízminőség: áttekintés", "Vízcsepp a keménységgel és csempék a fő paraméterekhez"],
-  ["vizmuvek-kemenyseg-card", HardnessCard, "Vízminőség: vízkeménység", "Műszer vagy sáv, besorolással és átváltással"],
-  ["vizmuvek-parameterek-card", ParametersCard, "Vízminőség: paraméterek", "Részletes lista határértékekkel és magyarázattal"],
-  ["vizmuvek-osszehasonlitas-card", CompareCard, "Vízminőség: összehasonlítás", "Kerületek és települések rangsora egy paraméter szerint"],
-  ["vizmuvek-terkep-card", MapCard, "Vízminőség: térkép", "Budapest és környéke sematikus, színezett térképen"],
-  ["vizmuvek-mini-card", MiniCard, "Vízminőség: mini", "Egysoros összefoglaló"],
-];
+const CARDS = [OverviewCard, HardnessCard, ParametersCard, CompareCard, MapCard, MiniCard];
+
+/** A kártyaválasztóban látható nevek a választott nyelven. */
+function nameCards(lang) {
+  window.customCards = window.customCards || [];
+  CARDS.forEach(({ id }) => {
+    const type = `vizmuvek-${id}-card`;
+    const [, name, description] = TEXT[lang].cards[id];
+    const known = window.customCards.find((card) => card.type === type);
+    if (known) Object.assign(known, { name, description });
+    else window.customCards.push({ type, name, description, preview: true });
+  });
+}
 
 if (!customElements.get("vizmuvek-card-editor")) {
   customElements.define("vizmuvek-card-editor", CardEditor);
-  window.customCards = window.customCards || [];
-  CARDS.forEach(([type, cls, name, description]) => {
-    customElements.define(type, cls);
-    window.customCards.push({ type, name, description, preview: true });
-  });
+  CARDS.forEach((card) => customElements.define(`vizmuvek-${card.id}-card`, card));
+  nameCards("hu");
+  // A kártyaválasztó nevei már azelőtt a jó nyelven legyenek, hogy kártya kerülne a felületre.
+  window.hassConnection?.then(({ conn }) => store.attach({ connection: conn })).catch(() => {});
   console.info(`%c Vízminőség kártyák ${VERSION} `, "background:#257de0;color:#fff;border-radius:4px");
 }

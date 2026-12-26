@@ -1,5 +1,22 @@
 # Kiadási napló
 
+## 1.1.0 (2026-12-26)
+
+Választható a magyar és az angol nyelv.
+
+### Újdonságok
+
+- A nyelv az integráció beállításaiban választható. Alapból magyar, akkor is, ha a Home Assistant angolra van állítva.
+- A választott nyelv érvényes a kártyákra, a kártyák szerkesztőjére, az érzékelők nevére és a beállító ablakokra is.
+- A kártyákon külön is megadható a nyelv, így egy műszerfalon magyar és angol kártya is lehet.
+- Az integráció hozzáadása után üzenet jelzi, hogy frissíteni kell az oldalt, és hol találhatók a kártyák.
+
+### Frissítés
+
+- Frissítés után indítsd újra a Home Assistantot, majd töltsd újra az oldalt.
+- Ha eddig angolul jelentek meg az érzékelők, magyarra váltanak. Az angolt az integráció fogaskerék ikonjával állíthatod vissza.
+- Az érzékelők azonosítói nem változnak, az automatizálásaidat nem kell módosítani.
+
 ## 1.0.0 (2026-12-26)
 
 Az első nyilvános kiadás.

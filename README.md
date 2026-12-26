@@ -2,7 +2,7 @@
 
 # Fővárosi Vízművek vízminőség – Home Assistant
 
-Milyen kemény a víz nálad, mennyi benne a nitrát vagy az ólom, és hogyan áll a többi kerülethez képest? Ez az integráció a Fővárosi Vízművek közzétett vízminőségi adatait hozza be a Home Assistantba, hat testreszabható, magyar nyelvű kártyával. API-kulcs nem kell.
+Milyen kemény a víz nálad, mennyi benne a nitrát vagy az ólom, és hogyan áll a többi kerülethez képest? Ez az integráció a Fővárosi Vízművek közzétett vízminőségi adatait hozza be a Home Assistantba, hat testreszabható kártyával, magyarul vagy angolul. API-kulcs nem kell.
 
 ![Az áttekintés, a mini, a térkép, a keménység és az összehasonlítás kártya](docs/kartyak.webp)
 
@@ -29,11 +29,15 @@ Másold a `custom_components/fovarosi_vizmuvek` mappát a konfigurációs mappá
 
 ## Beállítás
 
-1. **Beállítások > Eszközök és szolgáltatások > Integráció hozzáadása > Fővárosi Vízművek vízminőség**, majd válaszd ki a területeket.
+1. **Beállítások > Eszközök és szolgáltatások > Integráció hozzáadása > Fővárosi Vízművek vízminőség**. Válaszd ki a nyelvet, majd a területeket.
 2. **Frissítsd az oldalt**: számítógépen Ctrl+F5, telefonon zárd be teljesen, majd nyisd meg újra az alkalmazást.
 3. A műszerfalon: **Kártya hozzáadása > Kártya szerint**, és keress a „vízminőség” szóra.
 
-A kártyákat az integráció magától betölti, erőforrást nem kell felvenni. A területek később az integráció beállításainál módosíthatók.
+A kártyákat az integráció magától betölti, erőforrást nem kell felvenni. A nyelv és a területek később az integráció fogaskerék ikonjával módosíthatók.
+
+### Nyelv
+
+A kártyák, az érzékelők és a beállító ablakok alapból magyarul jelennek meg, akkor is, ha a Home Assistant angol nyelvű. Az angolt az integráció fogaskerék ikonjával választhatod. A kártyákon a **Nyelv / Language** mezővel ettől eltérő nyelv is megadható.
 
 ## Kártyák
 
@@ -59,6 +63,7 @@ YAML-ban a `type` kivételével minden elhagyható.
 | `area` | `auto` vagy területazonosító, pl. `budapest_xi_kerulet`, `tokol` | `auto` |
 | `area_picker` | területválasztó a kártyán | `true` (mini, térkép, összehasonlítás: `false`) |
 | `sync` | a területválasztás átvétele a többi `sync: true` kártyával | `false` |
+| `language` | `hu` vagy `en`; elhagyva az integrációban választott nyelv | – |
 | `style` | `tema`, `melyviz`, `pasztell`, `uveg`, `atlatszo` | `tema` |
 | `accent` | kiemelőszín, `[piros, zöld, kék]` | `[37, 125, 224]` |
 | `hardness_unit` | `nk`, `cao`, `fh`, `mmol` | `nk` |
@@ -123,3 +128,7 @@ python -m pytest
 ---
 
 Nem hivatalos projekt, nem áll kapcsolatban a Fővárosi Vízművekkel. Licenc: [MIT](LICENSE).
+
+---
+
+**English:** water quality data for the 23 districts of Budapest and 11 nearby towns, published by Budapest Waterworks, with six dashboard cards. Install it from HACS as a custom repository (type: Integration), restart Home Assistant, add the **Fővárosi Vízművek vízminőség** integration and choose **English** in the first step. Reload the page, then add the cards from the **By card** tab. Unofficial project.

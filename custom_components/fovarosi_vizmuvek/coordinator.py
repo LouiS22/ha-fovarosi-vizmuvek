@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 import logging
@@ -19,6 +20,8 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_LANGUAGE,
+    DEFAULT_LANGUAGE,
     DETAILS_URL,
     DOMAIN,
     QUALITY_URL,
@@ -31,6 +34,11 @@ from .const import (
 from .parser import Area, ParseError, parse_areas, parse_details
 
 _LOGGER = logging.getLogger(__name__)
+
+def language_of(options: Mapping[str, Any]) -> str:
+    """A választott nyelv; az 1.0.0-val létrehozott bejegyzésekben még nincs."""
+    return options.get(CONF_LANGUAGE, DEFAULT_LANGUAGE)
+
 
 type VizmuvekConfigEntry = ConfigEntry[VizmuvekCoordinator]
 
@@ -111,6 +119,7 @@ class VizmuvekCoordinator(DataUpdateCoordinator[WaterQuality]):
             name=DOMAIN,
             update_interval=UPDATE_INTERVAL,
         )
+        self.language = language_of(entry.options)
         self._store = get_store(hass)
         self._cached: WaterQuality | None = None
 
@@ -133,7 +142,11 @@ class VizmuvekCoordinator(DataUpdateCoordinator[WaterQuality]):
         ) as err:
             self.update_interval = RETRY_INTERVAL
             if previous is None:
-                raise UpdateFailed(f"A vízminőségi adatok nem érhetők el: {err}") from err
+                raise UpdateFailed(
+                    translation_domain=DOMAIN,
+                    translation_key=f"cannot_connect_{self.language}",
+                    translation_placeholders={"error": str(err)},
+                ) from err
             if not previous.stale:
                 _LOGGER.warning(
                     "A vizmuvek.hu lekérdezése nem sikerült (%s), az utolsó ismert "

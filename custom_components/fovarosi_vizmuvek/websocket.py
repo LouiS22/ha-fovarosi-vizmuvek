@@ -59,6 +59,7 @@ def build_payload(hass: HomeAssistant) -> dict[str, Any]:
 
     return {
         "status": "ok",
+        "language": coordinator.language,
         "areas": areas,
         "selected": [area_id for area_id in selected if area_id in data.areas],
         "entities": entities,
