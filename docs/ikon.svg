@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Vízcsepp a Lánchíddal">
+  <defs>
+    <linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc3f7"/><stop offset=".72" stop-color="#1f7be0"/></linearGradient>
+    <clipPath id="csepp"><path d="M128 4C122 4 118 8 114 14C86 56 34 112 34 160A94 92 0 0 0 222 160C222 112 170 56 142 14C138 8 134 4 128 4Z"/></clipPath>
+  </defs>
+  <g clip-path="url(#csepp)">
+    <rect width="256" height="256" fill="url(#eg)"/>
+    <g fill="none" stroke="#fff" stroke-linecap="round">
+      <path d="M87 104Q128 178 169 104M87 104Q70 146 26 160M169 104Q186 146 230 160" stroke-width="8"/>
+      <path d="M20 168H236" stroke-width="12"/>
+    </g>
+    <path fill="#fff" d="M74 94h26v8h-3v100H77V102h-3zM156 94h26v8h-3v100h-20V102h-3z"/>
+    <path fill="#0d4a9c" d="M0 196q21-14 43 0t43 0 42 0 43 0 42 0 43 0V256H0Z"/>
+    <path fill="none" stroke="#5cc3f7" stroke-width="7" stroke-linecap="round" d="M84 224q11-7 22 0t22 0 22 0 22 0"/>
+  </g>
+</svg>

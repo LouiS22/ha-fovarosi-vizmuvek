@@ -1,0 +1,88 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Szolgáltatási területek",
+        "description": "A listában a Fővárosi Vízművek által közölt mind a {count} kerület és település szerepel. A kiválasztottakhoz érzékelők jönnek létre; a kártyákon ettől függetlenül bármelyik terület megjeleníthető.",
+        "data": {
+          "areas": "Kerületek és települések"
+        },
+        "data_description": {
+          "areas": "Több is választható, később módosítható."
+        }
+      }
+    },
+    "error": {
+      "no_area": "Válassz ki legalább egy területet."
+    },
+    "abort": {
+      "cannot_connect": "A vizmuvek.hu nem érhető el. Próbáld újra később.",
+      "invalid_data": "A vizmuvek.hu oldalán nem található vízminőségi táblázat. Lehet, hogy megváltozott az oldal.",
+      "single_instance_allowed": "Az integráció már be van állítva. A területeket a „Beállítás” gombbal módosíthatod."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Kerületek és települések",
+        "description": "Add meg, mely területekhez legyenek érzékelők. A kivett területek eszközei törlődnek.",
+        "data": {
+          "areas": "Kerületek és települések"
+        }
+      }
+    },
+    "error": {
+      "no_area": "Válassz ki legalább egy területet."
+    },
+    "abort": {
+      "not_loaded": "Az integráció most nem fut. Várd meg, amíg elindul, majd próbáld újra."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "kemenyseg": {
+        "name": "Összes keménység"
+      },
+      "kemenyseg_nk": {
+        "name": "Keménység német fokban"
+      },
+      "kemenyseg_kategoria": {
+        "name": "Vízkeménység besorolása",
+        "state": {
+          "nagyon_lagy": "Nagyon lágy",
+          "lagy": "Lágy",
+          "kozepesen_kemeny": "Közepesen kemény",
+          "kemeny": "Kemény",
+          "nagyon_kemeny": "Nagyon kemény"
+        }
+      },
+      "nitrat": {
+        "name": "Nitrát"
+      },
+      "nitrit": {
+        "name": "Nitrit"
+      },
+      "ammonium": {
+        "name": "Ammónium"
+      },
+      "klor": {
+        "name": "Szabad aktív klór"
+      },
+      "olom": {
+        "name": "Ólom"
+      },
+      "arzen": {
+        "name": "Arzén"
+      },
+      "kalcium": {
+        "name": "Kalcium"
+      },
+      "magnezium": {
+        "name": "Magnézium"
+      },
+      "vezetokepesseg": {
+        "name": "Vezetőképesség"
+      }
+    }
+  }
+}

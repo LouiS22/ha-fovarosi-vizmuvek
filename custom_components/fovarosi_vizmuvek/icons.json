@@ -1,0 +1,18 @@
+{
+  "entity": {
+    "sensor": {
+      "kemenyseg": { "default": "mdi:water-opacity" },
+      "kemenyseg_nk": { "default": "mdi:water-opacity" },
+      "kemenyseg_kategoria": { "default": "mdi:water-check" },
+      "nitrat": { "default": "mdi:sprout" },
+      "nitrit": { "default": "mdi:leaf" },
+      "ammonium": { "default": "mdi:molecule" },
+      "klor": { "default": "mdi:shield-check" },
+      "olom": { "default": "mdi:pipe" },
+      "arzen": { "default": "mdi:flask" },
+      "kalcium": { "default": "mdi:bone" },
+      "magnezium": { "default": "mdi:diamond-stone" },
+      "vezetokepesseg": { "default": "mdi:flash" }
+    }
+  }
+}

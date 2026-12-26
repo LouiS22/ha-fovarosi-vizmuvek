@@ -1,0 +1,23 @@
+{
+  "domain": "fovarosi_vizmuvek",
+  "name": "Fővárosi Vízművek vízminőség",
+  "after_dependencies": [
+    "lovelace"
+  ],
+  "codeowners": [
+    "@LouiS22"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/LouiS22/ha-fovarosi-vizmuvek",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/LouiS22/ha-fovarosi-vizmuvek/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}

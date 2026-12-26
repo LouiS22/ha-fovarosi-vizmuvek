@@ -1,1 +1,125 @@
-# ha-fovarosi-vizmuvek
+<img src="docs/ikon.svg" width="96" align="right" alt="Vízcsepp, benne a Lánchíd sziluettje">
+
+# Fővárosi Vízművek vízminőség – Home Assistant
+
+Milyen kemény a víz nálad, mennyi benne a nitrát vagy az ólom, és hogyan áll a többi kerülethez képest? Ez az integráció a Fővárosi Vízművek közzétett vízminőségi adatait hozza be a Home Assistantba, hat testreszabható, magyar nyelvű kártyával. API-kulcs nem kell.
+
+![Az áttekintés, a mini, a térkép, a keménység és az összehasonlítás kártya](docs/kartyak.webp)
+
+## Mit kapsz
+
+- **34 terület listából:** mind a 23 budapesti kerület, valamint Biatorbágy, Budakeszi, Budaörs, Dunabogdány, Halásztelek, Kisoroszi, Pócsmegyer, Százhalombatta, Szigetmonostor, Szigetszentmiklós és Tököl.
+- **10 paraméter:** összes keménység, nitrát, nitrit, ammónium, szabad aktív klór, ólom, arzén, kalcium, magnézium, vezetőképesség. Ahol az adatközlés megad határértéket, az is látszik.
+- **Hat kártya** grafikus szerkesztővel, ötféle stílussal és szabadon választható színnel. Követik a világos és a sötét témát.
+- **Érzékelők** a kiválasztott területekhez, előzményekkel. Automatizálásban is használhatók.
+
+## Telepítés
+
+Home Assistant 2026.2 vagy újabb kell hozzá.
+
+### HACS-szal
+
+1. HACS > ⋮ > **Egyéni tárolók**: add hozzá ezt a címet: `https://github.com/LouiS22/ha-fovarosi-vizmuvek`, típusa **Integráció**.
+2. Keresd meg a **Fővárosi Vízművek vízminőség** bejegyzést, és töltsd le.
+3. Indítsd újra a Home Assistantot.
+
+### Kézzel
+
+Másold a `custom_components/fovarosi_vizmuvek` mappát a konfigurációs mappád `custom_components` könyvtárába, majd indítsd újra a Home Assistantot.
+
+## Beállítás
+
+1. **Beállítások > Eszközök és szolgáltatások > Integráció hozzáadása > Fővárosi Vízművek vízminőség**, majd válaszd ki a területeket.
+2. **Frissítsd az oldalt**: számítógépen Ctrl+F5, telefonon zárd be teljesen, majd nyisd meg újra az alkalmazást.
+3. A műszerfalon: **Kártya hozzáadása > Kártya szerint**, és keress a „vízminőség” szóra.
+
+A kártyákat az integráció magától betölti, erőforrást nem kell felvenni. A területek később az integráció beállításainál módosíthatók.
+
+## Kártyák
+
+| Kártya | Típus |
+|---|---|
+| Áttekintés: vízcsepp és paramétercsempék | `custom:vizmuvek-attekintes-card` |
+| Vízkeménység: műszer vagy sáv, átváltással | `custom:vizmuvek-kemenyseg-card` |
+| Paraméterek: lista határértékkel, magyarázattal | `custom:vizmuvek-parameterek-card` |
+| Összehasonlítás: területek rangsora | `custom:vizmuvek-osszehasonlitas-card` |
+| Térkép: sematikus, színezett | `custom:vizmuvek-terkep-card` |
+| Mini: egysoros összefoglaló | `custom:vizmuvek-mini-card` |
+
+Minden beállítás elérhető a grafikus szerkesztőben:
+
+![A kártya grafikus szerkesztője](docs/szerkeszto.webp)
+
+YAML-ban a `type` kivételével minden elhagyható.
+
+### Közös beállítások
+
+| Kulcs | Érték | Alapértelmezés |
+|---|---|---|
+| `area` | `auto` vagy területazonosító, pl. `budapest_xi_kerulet`, `tokol` | `auto` |
+| `area_picker` | területválasztó a kártyán | `true` (mini, térkép, összehasonlítás: `false`) |
+| `sync` | a területválasztás átvétele a többi `sync: true` kártyával | `false` |
+| `style` | `tema`, `melyviz`, `pasztell`, `uveg`, `atlatszo` | `tema` |
+| `accent` | kiemelőszín, `[piros, zöld, kék]` | `[37, 125, 224]` |
+| `hardness_unit` | `nk`, `cao`, `fh`, `mmol` | `nk` |
+| `title`, `show_title`, `compact`, `show_footer` | cím, tömör nézet, időszak és forrás | – |
+
+### Kártyánként
+
+| Kártya | Kulcsok |
+|---|---|
+| áttekintés | `parameters`, `columns` (1–5), `show_hero`, `show_status`, `show_meter`, `show_icons`, `animate` |
+| keménység | `layout` (`iv` vagy `sav`), `show_conversions`, `show_tip` |
+| paraméterek | `parameters`, `show_meter`, `show_limits`, `show_icons` |
+| összehasonlítás | `parameter`, `parameter_picker`, `areas`, `sort` (`csokkeno`, `novekvo`, `terulet`), `max_items`, `show_average`, `show_limit` |
+| térkép | `parameter`, `parameter_picker`, `show_values`, `show_settlements` |
+| mini | `parameters` |
+
+Paraméterek: `kemenyseg`, `nitrat`, `nitrit`, `ammonium`, `klor`, `olom`, `arzen`, `kalcium`, `magnezium`, `vezetokepesseg`.
+
+```yaml
+type: custom:vizmuvek-attekintes-card
+area: budapest_xi_kerulet
+style: melyviz
+columns: 2
+parameters: [nitrat, olom, arzen, klor]
+```
+
+## Érzékelők
+
+Minden kiválasztott terület egy eszköz, 12 érzékelővel: a tíz közölt paraméter, a keménység német fokban és a vízkeménység besorolása. A kártyák a ki nem választott területeket is meg tudják jeleníteni, de előzményük csak az érzékelőkkel rendelkező területeknek van.
+
+## Amit az adatokról tudni kell
+
+- **Nem valós idejű mérések.** Az értékek a fogyasztói csapokon mért, több hónapos átlagok; a pontos időszak a kártyák alján látszik. Az integráció naponta egyszer kérdezi le az oldalt.
+- **Nem a te csapodon mérték őket.** A lakóépület belső hálózata módosíthatja a víz minőségét, régi ólomcsöveknél például az ólomtartalmat.
+- **Pótolt értékek.** A szolgáltató részletes adatközlése szerint ahol egy területen kevés a minta, a budapesti átlagot adják meg. A weboldal nem jelöli, melyek ezek.
+- **„<” jel:** a kimutatási határ alatti érték. Az érzékelő állapota ilyenkor maga a kimutatási határ, a `kimutatasi_hatar_alatt` attribútum pedig `true`.
+- **Határértékek:** a szolgáltató adatközlésében feltüntetett, az 5/2023. (I. 12.) Korm. rendelet szerinti értékek, a `const.py` fájlban rögzítve. Jogszabályváltozáskor ott kell frissíteni őket.
+- **Keménységi osztályok:** a Fővárosi Vízművek besorolása. A két osztály határára eső érték (például 180 mg/l CaO) itt a keményebb osztályba kerül.
+
+## Hibaelhárítás
+
+- **„Custom element doesn't exist”:** töltsd újra az oldalt Ctrl+F5-tel, illetve ürítsd a mobilapp gyorsítótárát.
+- **A vizmuvek.hu nem érhető el:** az utolsó ismert adatok maradnak, a kártya alján figyelmeztetés jelenik meg, és az integráció óránként újra próbálkozik.
+- **Az integrációnak nincs ikonja:** a saját ikonok megjelenítéséhez Home Assistant 2026.3 vagy újabb kell.
+- **Nincs vízminőségi táblázat:** valószínűleg átalakult a weboldal; a feldolgozás a `parser.py` fájlban van.
+
+## Változások
+
+A változatok leírása a [kiadási naplóban](CHANGELOG.md) olvasható.
+
+## Eltávolítás
+
+Töröld az integrációt az Eszközök és szolgáltatások oldalon, majd HACS-ban a letöltést (vagy a `custom_components/fovarosi_vizmuvek` mappát), és indítsd újra a Home Assistantot.
+
+## Tesztek
+
+```
+pip install pytest-homeassistant-custom-component home-assistant-frontend
+python -m pytest
+```
+
+---
+
+Nem hivatalos projekt, nem áll kapcsolatban a Fővárosi Vízművekkel. Licenc: [MIT](LICENSE).
