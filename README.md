@@ -2,15 +2,15 @@
 
 # Fővárosi Vízművek vízminőség – Home Assistant
 
-Milyen kemény a víz nálad, mennyi benne a nitrát vagy az ólom, és hogyan áll a többi kerülethez képest? Ez az integráció a Fővárosi Vízművek közzétett vízminőségi adatait hozza be a Home Assistantba, hat testreszabható kártyával, magyarul vagy angolul. API-kulcs nem kell.
+Milyen kemény a víz nálad, mennyi benne a nitrát vagy az ólom, és hogyan viszonyul mindez a határértékekhez? Ez az integráció a Fővárosi Vízművek közzétett vízminőségi adatait hozza be a Home Assistantba, négy testreszabható kártyával, magyarul vagy angolul. API-kulcs nem kell.
 
-![Az áttekintés, a mini, a térkép, a keménység és az összehasonlítás kártya](docs/kartyak.webp)
+![Az áttekintés, a paraméterek, a keménység és a mini kártya](docs/kartyak.webp)
 
 ## Mit kapsz
 
 - **34 terület listából:** mind a 23 budapesti kerület, valamint Biatorbágy, Budakeszi, Budaörs, Dunabogdány, Halásztelek, Kisoroszi, Pócsmegyer, Százhalombatta, Szigetmonostor, Szigetszentmiklós és Tököl.
 - **10 paraméter:** összes keménység, nitrát, nitrit, ammónium, szabad aktív klór, ólom, arzén, kalcium, magnézium, vezetőképesség. Ahol az adatközlés megad határértéket, az is látszik.
-- **Hat kártya** grafikus szerkesztővel, ötféle stílussal és szabadon választható színnel. Követik a világos és a sötét témát.
+- **Négy kártya** grafikus szerkesztővel, ötféle stílussal és szabadon választható színnel. Követik a világos és a sötét témát.
 - **Érzékelők** a kiválasztott területekhez, előzményekkel. Automatizálásban is használhatók.
 
 ## Telepítés
@@ -46,8 +46,6 @@ A kártyák, az érzékelők és a beállító ablakok alapból magyarul jelenne
 | Áttekintés: vízcsepp és paramétercsempék | `custom:vizmuvek-attekintes-card` |
 | Vízkeménység: műszer vagy sáv, átváltással | `custom:vizmuvek-kemenyseg-card` |
 | Paraméterek: lista határértékkel, magyarázattal | `custom:vizmuvek-parameterek-card` |
-| Összehasonlítás: területek rangsora | `custom:vizmuvek-osszehasonlitas-card` |
-| Térkép: sematikus, színezett | `custom:vizmuvek-terkep-card` |
 | Mini: egysoros összefoglaló | `custom:vizmuvek-mini-card` |
 
 Minden beállítás elérhető a grafikus szerkesztőben:
@@ -61,7 +59,7 @@ YAML-ban a `type` kivételével minden elhagyható.
 | Kulcs | Érték | Alapértelmezés |
 |---|---|---|
 | `area` | `auto` vagy területazonosító, pl. `budapest_xi_kerulet`, `tokol` | `auto` |
-| `area_picker` | területválasztó a kártyán | `true` (mini, térkép, összehasonlítás: `false`) |
+| `area_picker` | területválasztó a kártyán | `true` (mini: `false`) |
 | `sync` | a területválasztás átvétele a többi `sync: true` kártyával | `false` |
 | `language` | `hu` vagy `en`; elhagyva az integrációban választott nyelv | – |
 | `style` | `tema`, `melyviz`, `pasztell`, `uveg`, `atlatszo` | `tema` |
@@ -76,8 +74,6 @@ YAML-ban a `type` kivételével minden elhagyható.
 | áttekintés | `parameters`, `columns` (1–5), `show_hero`, `show_status`, `show_meter`, `show_icons`, `animate` |
 | keménység | `layout` (`iv` vagy `sav`), `show_conversions`, `show_tip` |
 | paraméterek | `parameters`, `show_meter`, `show_limits`, `show_icons` |
-| összehasonlítás | `parameter`, `parameter_picker`, `areas`, `sort` (`csokkeno`, `novekvo`, `terulet`), `max_items`, `show_average`, `show_limit` |
-| térkép | `parameter`, `parameter_picker`, `show_values`, `show_settlements` |
 | mini | `parameters` |
 
 Paraméterek: `kemenyseg`, `nitrat`, `nitrit`, `ammonium`, `klor`, `olom`, `arzen`, `kalcium`, `magnezium`, `vezetokepesseg`.
@@ -131,4 +127,4 @@ Nem hivatalos projekt, nem áll kapcsolatban a Fővárosi Vízművekkel. Licenc:
 
 ---
 
-**English:** water quality data for the 23 districts of Budapest and 11 nearby towns, published by Budapest Waterworks, with six dashboard cards. Install it from HACS as a custom repository (type: Integration), restart Home Assistant, add the **Fővárosi Vízművek vízminőség** integration and choose **English** in the first step. Reload the page, then add the cards from the **By card** tab. Unofficial project.
+**English:** water quality data for the 23 districts of Budapest and 11 nearby towns, published by Budapest Waterworks, with four dashboard cards. Install it from HACS as a custom repository (type: Integration), restart Home Assistant, add the **Fővárosi Vízművek vízminőség** integration and choose **English** in the first step. Reload the page, then add the cards from the **By card** tab. Unofficial project.

@@ -1,5 +1,18 @@
 # Kiadási napló
 
+## 2.0.0 (2026-12-27)
+
+### Változások
+
+- Megszűnt a **Vízminőségi térkép** és az **Összehasonlítás** kártya.
+- Megmaradt az Áttekintés, a Vízkeménység, a Paraméterek és a Mini kártya. Ezek működése és beállításai nem változnak.
+
+### Frissítés
+
+- Ha a műszerfaladon van térkép vagy összehasonlítás kártya, töröld, mert a frissítés után hibaüzenet jelenik meg a helyén.
+- Frissítés után indítsd újra a Home Assistantot, majd töltsd újra az oldalt.
+- Az érzékelők és a kiválasztott területek nem változnak.
+
 ## 1.1.0 (2026-12-26)
 
 Választható a magyar és az angol nyelv.
