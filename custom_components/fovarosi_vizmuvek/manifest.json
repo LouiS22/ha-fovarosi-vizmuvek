@@ -4,6 +4,9 @@
   "after_dependencies": [
     "lovelace"
   ],
+  "categories": [
+    "local_services"
+  ],
   "codeowners": [
     "@LouiS22"
   ],

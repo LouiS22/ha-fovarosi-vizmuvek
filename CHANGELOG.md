@@ -1,5 +1,19 @@
 # Kiadási napló
 
+## 2.1.0 (2026-12-28)
+
+### Változások
+
+- A kártyákon már nem lehet másik kerületet vagy települést választani, csak a kiválasztott terület neve látszik. A területet a kártya szerkesztőjében adhatod meg.
+- Megszűnt a **Területválasztó a kártyán** (`area_picker`) és az **Összehangolás a többi kártyával** (`sync`) beállítás.
+- Az integráció kategóriát kapott (helyi szolgáltatások), hogy könnyebb legyen megtalálni.
+
+### Frissítés
+
+- A meglévő kártyák a szerkesztőjükben megadott területet mutatják. Ha ott nem választottál, az integrációban elsőként kiválasztottat.
+- A megszűnt beállításokat nem kell törölni a YAML-ból, a kártyák figyelmen kívül hagyják őket.
+- Frissítés után indítsd újra a Home Assistantot, majd töltsd újra az oldalt.
+
 ## 2.0.0 (2026-12-27)
 
 ### Változások

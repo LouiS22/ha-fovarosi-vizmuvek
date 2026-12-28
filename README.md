@@ -52,6 +52,8 @@ Minden beállítás elérhető a grafikus szerkesztőben:
 
 ![A kártya grafikus szerkesztője](docs/szerkeszto.webp)
 
+A kerületet vagy települést a szerkesztőben adhatod meg, a kártyán csak a neve látszik. Több területhez vegyél fel több kártyát.
+
 YAML-ban a `type` kivételével minden elhagyható.
 
 ### Közös beállítások
@@ -59,8 +61,6 @@ YAML-ban a `type` kivételével minden elhagyható.
 | Kulcs | Érték | Alapértelmezés |
 |---|---|---|
 | `area` | `auto` vagy területazonosító, pl. `budapest_xi_kerulet`, `tokol` | `auto` |
-| `area_picker` | területválasztó a kártyán | `true` (mini: `false`) |
-| `sync` | a területválasztás átvétele a többi `sync: true` kártyával | `false` |
 | `language` | `hu` vagy `en`; elhagyva az integrációban választott nyelv | – |
 | `style` | `tema`, `melyviz`, `pasztell`, `uveg`, `atlatszo` | `tema` |
 | `accent` | kiemelőszín, `[piros, zöld, kék]` | `[37, 125, 224]` |

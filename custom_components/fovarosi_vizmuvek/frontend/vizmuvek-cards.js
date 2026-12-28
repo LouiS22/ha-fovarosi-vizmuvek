@@ -70,7 +70,6 @@ const TEXT = {
     unavailable: "A vízminőségi adatok most nem érhetők el. A kártya magától frissül, amint az integráció elindul.",
     unknownArea: (id) => `Ismeretlen terület: ${id}. Válassz másikat a kártya szerkesztőjében.`,
     noHardness: "Ehhez a területhez nincs keménységi adat.",
-    areaLabel: "Szolgáltatási terület", districts: "Budapesti kerületek", towns: "Települések",
     stale: (day) => `A vizmuvek.hu most nem érhető el, az adatok ekkoriak: ${day}`,
     period: (from, to) => `Időszaki átlag: ${from} – ${to}`, fetched: (day) => `Lekérdezve: ${day}`,
     source: "Forrás", company: "Fővárosi Vízművek",
@@ -81,7 +80,6 @@ const TEXT = {
     editor: {
       labels: {
         title: "Cím", show_title: "Cím megjelenítése", area: "Kerület vagy település", language: "Nyelv / Language",
-        area_picker: "Területválasztó a kártyán", sync: "Összehangolás a többi kártyával",
         style: "Stílus", accent: "Kiemelőszín", compact: "Tömör elrendezés", show_footer: "Időszak és forrás",
         hardness_unit: "Keménység mértékegysége", parameters: "Megjelenített paraméterek", columns: "Oszlopok száma",
         show_hero: "Vízcsepp a keménységgel", show_status: "Összesített megfelelőség", show_meter: "Határérték-sávok",
@@ -90,7 +88,6 @@ const TEXT = {
       },
       helpers: {
         language: "Üresen hagyva az integrációban választott nyelv.",
-        sync: "Ha itt másik területet választasz, a többi összehangolt kártya is átvált rá.",
         parameters: "A kiválasztás sorrendjében jelennek meg.",
       },
       content: "Tartalom", look: "Megjelenés",
@@ -133,7 +130,6 @@ const TEXT = {
     unavailable: "Water quality data is not available right now. The card refreshes by itself once the integration has started.",
     unknownArea: (id) => `Unknown area: ${id}. Choose another one in the card editor.`,
     noHardness: "There is no hardness data for this area.",
-    areaLabel: "Service area", districts: "Budapest districts", towns: "Towns",
     stale: (day) => `vizmuvek.hu can't be reached right now, this data is from ${day}`,
     period: (from, to) => `Average for ${from} – ${to}`, fetched: (day) => `Retrieved: ${day}`,
     source: "Source", company: "Budapest Waterworks",
@@ -144,7 +140,6 @@ const TEXT = {
     editor: {
       labels: {
         title: "Title", show_title: "Show title", area: "District or town", language: "Nyelv / Language",
-        area_picker: "Area selector on the card", sync: "Sync with other cards",
         style: "Style", accent: "Accent colour", compact: "Compact layout", show_footer: "Period and source",
         hardness_unit: "Hardness unit", parameters: "Parameters shown", columns: "Number of columns",
         show_hero: "Water drop with hardness", show_status: "Overall compliance", show_meter: "Limit bars",
@@ -153,7 +148,6 @@ const TEXT = {
       },
       helpers: {
         language: "Leave empty to use the language chosen in the integration.",
-        sync: "When you choose another area here, the other synced cards switch to it too.",
         parameters: "Shown in the order you select them.",
       },
       content: "Content", look: "Appearance",
@@ -245,21 +239,12 @@ ha-card.melyviz {
 ha-card.pasztell { background: color-mix(in srgb, var(--accent) 11%, var(--ha-card-background, var(--card-background-color, #fff))); border-color: transparent; }
 ha-card.uveg { background: color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #fff)) 55%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 ha-card.atlatszo { background: none; border: none; box-shadow: none; padding: 4px; }
-button, select { font: inherit; color: inherit; }
+button { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer; }
-button:focus-visible, select:focus-visible, a:focus-visible, g:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-.melyviz button:focus-visible, .melyviz select:focus-visible { outline-color: #fff; }
-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.melyviz button:focus-visible { outline-color: #fff; }
 h2 { margin: 0; font-size: 1.15rem; line-height: 1.3; font-weight: 500; min-width: 0; }
 h2 small { display: block; font-size: .85rem; font-weight: 400; color: var(--ink2); }
-.pick { position: relative; max-width: 100%; }
-.pick select {
-  appearance: none; -webkit-appearance: none; max-width: 100%; min-height: 36px; padding: 6px 32px 6px 12px;
-  border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--accent) 8%, transparent); text-overflow: ellipsis;
-}
-.melyviz .pick select { background: rgba(255,255,255,.12); }
-.pick option, .pick optgroup { color: #191919; background: #fff; }
-.pick ha-icon { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); pointer-events: none; --mdc-icon-size: 18px; color: var(--ink2); }
 footer { margin-top: auto; font-size: .75rem; line-height: 1.4; color: var(--ink2); }
 footer a { color: inherit; }
 .warn { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
@@ -339,7 +324,7 @@ ha-card.mini-card { padding: 12px 16px; gap: 8px; justify-content: center; }
 /* ---------- Alaposztály ---------- */
 
 const COMMON_DEFAULTS = {
-  title: "", show_title: true, area: "auto", area_picker: true, sync: false,
+  title: "", show_title: true, area: "auto",
   language: "", style: "tema", accent: DEFAULT_ACCENT, compact: false, show_footer: true, hardness_unit: "nk",
 };
 
@@ -367,10 +352,6 @@ class VizCard extends HTMLElement {
     this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card></ha-card>`;
     this.card = this.shadowRoot.querySelector("ha-card");
     this.card.addEventListener("click", (ev) => this.onClick(ev));
-    this.card.addEventListener("change", (ev) => this.onChange(ev));
-    this.onSync = (ev) => {
-      if (this.config?.sync && ev.detail.source !== this) this.selectArea(ev.detail.area, false);
-    };
   }
 
   setConfig(config) {
@@ -385,7 +366,6 @@ class VizCard extends HTMLElement {
     if (config.language && !TEXT[config.language]) throw new Error(`Ismeretlen nyelv / Unknown language: ${config.language}. hu, en`);
     this.config = { ...this.constructor.fullDefaults(), ...config };
     if (!HARDNESS_UNITS[this.config.hardness_unit]) throw say("Ismeretlen keménységi mértékegység", "Unknown hardness unit");
-    this.areaId = null;
     this.render();
   }
 
@@ -400,13 +380,11 @@ class VizCard extends HTMLElement {
 
   connectedCallback() {
     store.cards.add(this);
-    window.addEventListener("vizmuvek-terulet", this.onSync);
     this.render();
   }
 
   disconnectedCallback() {
     store.cards.delete(this);
-    window.removeEventListener("vizmuvek-terulet", this.onSync);
   }
 
   dataChanged() {
@@ -451,7 +429,7 @@ class VizCard extends HTMLElement {
 
   get area() {
     const { areas, selected } = store.data;
-    const id = this.areaId ?? (this.config.area === "auto" ? selected[0] ?? areas[0].id : this.config.area);
+    const id = this.config.area === "auto" ? selected[0] ?? areas[0].id : this.config.area;
     return areas.find((area) => area.id === id);
   }
 
@@ -495,15 +473,6 @@ class VizCard extends HTMLElement {
 
   /* ----- Események ----- */
 
-  selectArea(id, announce = true) {
-    if (!store.data?.areas?.some((area) => area.id === id)) return;
-    this.areaId = id;
-    this.render();
-    if (announce && this.config.sync) {
-      window.dispatchEvent(new CustomEvent("vizmuvek-terulet", { detail: { area: id, source: this } }));
-    }
-  }
-
   moreInfo(key) {
     const entityId = store.data.entities[this.area?.id]?.[key];
     if (!entityId) return false;
@@ -514,10 +483,6 @@ class VizCard extends HTMLElement {
   onClick(ev) {
     const target = ev.target.closest("[data-info]");
     if (target) this.moreInfo(target.dataset.info);
-  }
-
-  onChange(ev) {
-    if (ev.target.dataset.pick === "area") this.selectArea(ev.target.value);
   }
 
   /* ----- Megjelenítés ----- */
@@ -560,21 +525,9 @@ class VizCard extends HTMLElement {
     return `${this.header()}${this.body(this.area)}${this.footer()}`;
   }
 
-  header(extra = "") {
-    const { show_title, area_picker } = this.config;
-    const picker = area_picker ? this.areaPicker() : "";
-    if (!show_title && !picker && !extra) return "";
-    return `<header>${show_title
-      ? `<h2>${this.heading()}${area_picker ? "" : `<small>${this.name(this.area)}</small>`}</h2>` : ""}${extra}${picker}</header>`;
-  }
-
-  areaPicker() {
-    const group = (label, kind) => {
-      const items = store.data.areas.filter((area) => area.kind === kind);
-      return items.length ? `<optgroup label="${label}">${items.map((area) =>
-        `<option value="${esc(area.id)}" ${area === this.area ? "selected" : ""}>${this.name(area)}</option>`).join("")}</optgroup>` : "";
-    };
-    return `<span class="pick"><select data-pick="area" aria-label="${this.t.areaLabel}">${group(this.t.districts, "kerulet")}${group(this.t.towns, "telepules")}</select><ha-icon icon="mdi:chevron-down"></ha-icon></span>`;
+  header() {
+    if (!this.config.show_title) return "";
+    return `<header><h2>${this.heading()}<small>${this.name(this.area)}</small></h2></header>`;
   }
 
   footer() {
@@ -761,7 +714,7 @@ class ParametersCard extends VizCard {
 class MiniCard extends VizCard {
   static id = "mini";
   static cardClass = "mini-card";
-  static defaults = { parameters: ["nitrat", "olom"], area_picker: false, show_title: false, show_footer: false };
+  static defaults = { parameters: ["nitrat", "olom"], show_title: false, show_footer: false };
 
   getCardSize() { return 1; }
   getGridOptions() { return { columns: 12, min_columns: 6 }; }
@@ -795,6 +748,9 @@ const fieldsFor = (t) => {
   };
   return Object.fromEntries(Object.entries(selectors).map(([name, selector]) => [name, { name, selector }]));
 };
+
+// Korábbi verziók megszűnt beállításai: a szerkesztő mentéskor elhagyja őket.
+const OBSOLETE = ["area_picker", "sync"];
 
 class CardEditor extends HTMLElement {
   setConfig(config) {
@@ -842,7 +798,7 @@ class CardEditor extends HTMLElement {
       { name: "hardness_unit", selector: dropdown(Object.entries(t.units).map(([key, [unit, name]]) => option(key, `${name} (${unit})`))) },
       {
         type: "expandable", name: "", title: t.editor.content, icon: "mdi:format-list-checks",
-        schema: [grid([...fields.filter(isFlag), flag("area_picker"), flag("sync"), flag("show_footer")])],
+        schema: [grid([...fields.filter(isFlag), flag("show_footer")])],
       },
       {
         type: "expandable", name: "", title: t.editor.look, icon: "mdi:palette",
@@ -879,7 +835,7 @@ class CardEditor extends HTMLElement {
     ev.stopPropagation();
     // Az alapértelmezettel egyező mezők kimaradnak, így a YAML rövid marad.
     const config = Object.fromEntries(Object.entries(ev.detail.value).filter(([key, value]) =>
-      !(key in this.defaults) || (value !== undefined && JSON.stringify(value) !== JSON.stringify(this.defaults[key]))));
+      !OBSOLETE.includes(key) && (!(key in this.defaults) || (value !== undefined && JSON.stringify(value) !== JSON.stringify(this.defaults[key])))));
     this.dispatchEvent(new CustomEvent("config-changed", { bubbles: true, composed: true, detail: { config } }));
   }
 }
