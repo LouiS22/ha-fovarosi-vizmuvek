@@ -2,7 +2,7 @@
  * Vízminőség kártyák a „Fővárosi Vízművek vízminőség” integrációhoz.
  * Külső függőség nélkül; az integráció automatikusan betölti.
  */
-const VERSION = "2.1.0";
+const VERSION = "2.1.1";
 const DOMAIN = "fovarosi_vizmuvek";
 const DEFAULT_ACCENT = [37, 125, 224];
 
