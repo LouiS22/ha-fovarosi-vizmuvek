@@ -1,5 +1,22 @@
 # Kiadási napló
 
+## 2.1.1 (2026-12-29)
+
+### Javítások
+
+- Az integráció törlése után a kártyák szkriptje azonnal eltűnik, nem csak a következő újraindításkor.
+- Frissítés után a böngésző biztosabban az új kártyafájlokat tölti be.
+- A naplóban az is megjelenik, amikor a vizmuvek.hu egy kiesés után újra elérhető.
+- Súgószöveg került a nyelvválasztóhoz és a területek módosításához.
+
+### Dokumentáció
+
+- A leírásba bekerült a Marketplace-ből való telepítés. A Home Assistant 2026.11 óta ez váltja fel a HACS-t.
+
+### Frissítés
+
+Frissítés után indítsd újra a Home Assistantot, majd töltsd újra az oldalt.
+
 ## 2.1.0 (2026-12-28)
 
 ### Változások

@@ -35,6 +35,7 @@ from .parser import Area, ParseError, parse_areas, parse_details
 
 _LOGGER = logging.getLogger(__name__)
 
+
 def language_of(options: Mapping[str, Any]) -> str:
     """A választott nyelv; az 1.0.0-val létrehozott bejegyzésekben még nincs."""
     return options.get(CONF_LANGUAGE, DEFAULT_LANGUAGE)
@@ -156,6 +157,8 @@ class VizmuvekCoordinator(DataUpdateCoordinator[WaterQuality]):
             return WaterQuality(
                 previous.areas, previous.fetched_at, previous.details, stale=True
             )
+        if previous and previous.stale:
+            _LOGGER.info("A vizmuvek.hu újra elérhető, az adatok frissültek")
         self.update_interval = UPDATE_INTERVAL
         await self._store.async_save(data.as_dict())
         return data

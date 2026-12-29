@@ -17,7 +17,13 @@ Milyen kemény a víz nálad, mennyi benne a nitrát vagy az ólom, és hogyan v
 
 Home Assistant 2026.2 vagy újabb kell hozzá.
 
-### HACS-szal
+### Marketplace-ből (Home Assistant 2026.11-től)
+
+1. **Beállítások > Marketplace > Hozzáadás hivatkozásból**: a **GitHub-hivatkozás** mezőbe illeszd be ezt a címet: `https://github.com/LouiS22/ha-fovarosi-vizmuvek`. Ha még nem kapcsoltad össze a GitHub-fiókoddal, előbb ezt kéri.
+2. Nyisd meg a listában a **Fővárosi Vízművek vízminőség** bejegyzést, és válaszd a **Telepítés** gombot.
+3. Ha a Home Assistant újraindítást kér, indítsd újra.
+
+### HACS-szal (Home Assistant 2026.10-ig)
 
 1. HACS > ⋮ > **Egyéni tárolók**: add hozzá ezt a címet: `https://github.com/LouiS22/ha-fovarosi-vizmuvek`, típusa **Integráció**.
 2. Keresd meg a **Fővárosi Vízművek vízminőség** bejegyzést, és töltsd le.
@@ -112,7 +118,7 @@ A változatok leírása a [kiadási naplóban](CHANGELOG.md) olvasható.
 
 ## Eltávolítás
 
-Töröld az integrációt az Eszközök és szolgáltatások oldalon, majd HACS-ban a letöltést (vagy a `custom_components/fovarosi_vizmuvek` mappát), és indítsd újra a Home Assistantot.
+Töröld az integrációt az Eszközök és szolgáltatások oldalon, majd a Marketplace-ben vagy a HACS-ban a letöltést (kézi telepítésnél a `custom_components/fovarosi_vizmuvek` mappát), és indítsd újra a Home Assistantot.
 
 ## Tesztek
 
@@ -127,4 +133,4 @@ Nem hivatalos projekt, nem áll kapcsolatban a Fővárosi Vízművekkel. Licenc:
 
 ---
 
-**English:** water quality data for the 23 districts of Budapest and 11 nearby towns, published by Budapest Waterworks, with four dashboard cards. Install it from HACS as a custom repository (type: Integration), restart Home Assistant, add the **Fővárosi Vízművek vízminőség** integration and choose **English** in the first step. Reload the page, then add the cards from the **By card** tab. Unofficial project.
+**English:** water quality data for the 23 districts of Budapest and 11 nearby towns, published by Budapest Waterworks, with four dashboard cards. In **Settings > Marketplace > Add from link**, enter `https://github.com/LouiS22/ha-fovarosi-vizmuvek` and install it (on Home Assistant 2026.10 or older, add it to HACS as a custom repository, type: Integration, and restart). Then add the **Fővárosi Vízművek vízminőség** integration and choose **English** in the first step. Reload the page, then add the cards from the **By card** tab. Unofficial project.

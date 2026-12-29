@@ -6,6 +6,9 @@
         "description": "A kártyák, az érzékelők és a beállítások nyelve. Nem függ a Home Assistant nyelvétől.\n\nThe language of the cards, the sensors and the settings. It does not depend on the language of Home Assistant.",
         "data": {
           "language": "Nyelv / Language"
+        },
+        "data_description": {
+          "language": "Alapból magyar. Később a fogaskerék ikonnal módosítható. / Hungarian by default. You can change it later with the gear icon."
         }
       },
       "areas_hu": {
@@ -52,6 +55,9 @@
         "description": "A kártyák, az érzékelők és a beállítások nyelve. Nem függ a Home Assistant nyelvétől.\n\nThe language of the cards, the sensors and the settings. It does not depend on the language of Home Assistant.",
         "data": {
           "language": "Nyelv / Language"
+        },
+        "data_description": {
+          "language": "Mentés után a kártyák és az érzékelők is erre váltanak. / The cards and sensors switch to it after saving."
         }
       },
       "areas_hu": {
@@ -59,6 +65,9 @@
         "description": "Add meg, mely területekhez legyenek érzékelők. A kivett területek eszközei törlődnek.",
         "data": {
           "areas": "Kerületek és települések"
+        },
+        "data_description": {
+          "areas": "Az újonnan hozzáadott területekhez új érzékelők jönnek létre."
         }
       },
       "areas_en": {
@@ -66,6 +75,9 @@
         "description": "Choose which areas get sensors. Devices of removed areas are deleted.",
         "data": {
           "areas": "Districts and towns"
+        },
+        "data_description": {
+          "areas": "New sensors are created for the areas you add."
         }
       }
     },

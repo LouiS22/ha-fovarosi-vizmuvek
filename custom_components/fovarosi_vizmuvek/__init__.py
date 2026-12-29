@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.frontend import add_extra_js_url, remove_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
@@ -29,21 +29,27 @@ PLATFORMS = [Platform.SENSOR]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """A kártyák és a hozzájuk tartozó adatcsatorna regisztrálása."""
+    """A kártyák mappája és adatcsatornája; mindkettő újraindításig megmarad."""
     async_register_websocket(hass)
-
-    integration = await async_get_integration(hass, DOMAIN)
     path = str(Path(__file__).parent / FRONTEND_DIR)
     await hass.http.async_register_static_paths(
-        [StaticPathConfig(FRONTEND_URL, path, cache_headers=True)]
+        [StaticPathConfig(FRONTEND_URL, path, cache_headers=False)]
     )
-    # A verzió a címben: frissítés után a böngésző biztosan az új fájlt tölti be.
-    add_extra_js_url(hass, f"{FRONTEND_LOADER}?v={integration.version}")
     return True
+
+
+async def _async_script_url(hass: HomeAssistant) -> str:
+    """A verzió a címben: frissítés után a böngésző biztosan az új fájlt tölti be."""
+    integration = await async_get_integration(hass, DOMAIN)
+    return f"{FRONTEND_LOADER}?v={integration.version}"
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: VizmuvekConfigEntry) -> bool:
     """Az integráció indítása."""
+    # Az első lekérdezés előtt: ha a weboldal nem érhető el, a kártyák akkor is
+    # betöltődnek, és ki tudják írni, hogy nincs adat.
+    add_extra_js_url(hass, await _async_script_url(hass))
+
     coordinator = VizmuvekCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
@@ -56,11 +62,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: VizmuvekConfigEntry) -> 
 
 async def async_unload_entry(hass: HomeAssistant, entry: VizmuvekConfigEntry) -> bool:
     """Leállítás."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded:
+        remove_extra_js_url(hass, await _async_script_url(hass))
+    return unloaded
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: VizmuvekConfigEntry) -> None:
-    """Törléskor a mentett adatok is törlődnek."""
+    """Törléskor a mentett adatok és a kártyák szkriptje is eltűnik."""
+    # Sikertelen indulás után nincs leállítás, ezért itt is el kell távolítani.
+    remove_extra_js_url(hass, await _async_script_url(hass))
     await get_store(hass).async_remove()
     async_dispatcher_send(hass, SIGNAL_DATA)
 

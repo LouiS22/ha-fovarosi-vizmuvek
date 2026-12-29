@@ -5,12 +5,15 @@ from pathlib import Path
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
-from custom_components.fovarosi_vizmuvek.const import DOMAIN, QUALITY_URL
+from custom_components.fovarosi_vizmuvek.const import DETAILS_URL, DOMAIN, QUALITY_URL
 from custom_components.fovarosi_vizmuvek.sensor import DESCRIPTIONS
+from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
+
+from .fixture_data import DETAILS_PAGE, quality_page
 
 AREAS = ["budapest_xi_kerulet", "tokol"]
 
@@ -129,6 +132,47 @@ async def test_keeps_last_data_when_site_fails(hass, site):
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.LOADED
     assert entry.runtime_data.data.stale and len(entry.runtime_data.data.areas) == 34
+
+
+async def test_logs_outage_and_recovery_once(hass, site, caplog):
+    entry = await _setup(hass)
+    caplog.set_level("INFO")
+    site.clear_requests()
+    site.get(QUALITY_URL, status=500)
+    for _ in range(2):
+        await entry.runtime_data.async_refresh()
+    assert caplog.text.count("lekérdezése nem sikerült") == 1
+    site.clear_requests()
+    site.get(QUALITY_URL, text=quality_page())
+    site.get(DETAILS_URL, text=DETAILS_PAGE)
+    for _ in range(2):
+        await entry.runtime_data.async_refresh()
+    assert caplog.text.count("újra elérhető") == 1
+    assert not entry.runtime_data.data.stale
+
+
+def _scripts(hass):
+    return [url for url in hass.data[DATA_EXTRA_MODULE_URL].urls if DOMAIN in url]
+
+
+async def test_script_follows_entry(hass, site):
+    entry = await _setup(hass)
+    assert len(_scripts(hass)) == 1
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert len(_scripts(hass)) == 1
+    await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _scripts(hass) == []
+
+
+async def test_script_removed_after_failed_start(hass, aioclient_mock):
+    aioclient_mock.get(QUALITY_URL, status=500)
+    entry = await _setup(hass)
+    assert entry.state is ConfigEntryState.SETUP_RETRY and len(_scripts(hass)) == 1
+    await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _scripts(hass) == []
 
 
 async def test_first_start_offline_retries(hass, aioclient_mock):
