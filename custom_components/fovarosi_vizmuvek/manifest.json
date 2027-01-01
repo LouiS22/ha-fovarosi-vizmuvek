@@ -11,6 +11,9 @@
     "@LouiS22"
   ],
   "config_flow": true,
+  "connectivity": [
+    "cloud"
+  ],
   "dependencies": [
     "frontend",
     "http",
@@ -22,5 +25,5 @@
   "issue_tracker": "https://github.com/LouiS22/ha-fovarosi-vizmuvek/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "2.1.1"
+  "version": "2.1.2"
 }

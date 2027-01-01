@@ -2,7 +2,8 @@
  * Vízminőség kártyák a „Fővárosi Vízművek vízminőség” integrációhoz.
  * Külső függőség nélkül; az integráció automatikusan betölti.
  */
-const VERSION = "2.1.1";
+const VERSION = "2.1.2";
+const DOCS = "https://github.com/LouiS22/ha-fovarosi-vizmuvek#kártyák";
 const DOMAIN = "fovarosi_vizmuvek";
 const DEFAULT_ACCENT = [37, 125, 224];
 
@@ -852,7 +853,7 @@ function nameCards(lang) {
     const [, name, description] = TEXT[lang].cards[id];
     const known = window.customCards.find((card) => card.type === type);
     if (known) Object.assign(known, { name, description });
-    else window.customCards.push({ type, name, description, preview: true });
+    else window.customCards.push({ type, name, description, preview: true, documentationURL: DOCS });
   });
 }
 
