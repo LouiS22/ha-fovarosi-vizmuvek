@@ -1,5 +1,19 @@
 # Kiadási napló
 
+## 2.1.2 (2027-01-01)
+
+Igazodás a Home Assistant Marketplace előírásaihoz. Az érzékelők és a kártyák működése nem változik.
+
+### Változások
+
+- A manifest megadja, hogyan éri el az integráció az adatokat (`connectivity`), így a Marketplace szűrőjében is megtalálható.
+- A kártyák szerkesztőjéből a súgó ikonnal megnyitható a leírásuk.
+- A tesztek a Home Assistant hivatalos tesztcsomagjára álltak át, és minden módosításkor maguktól lefutnak.
+
+### Dokumentáció
+
+- A README-ben gomb nyitja meg a telepítést és a beállítást. A Marketplace-ben a telepítési rész nem jelenik meg.
+
 ## 2.1.1 (2026-12-29)
 
 ### Javítások

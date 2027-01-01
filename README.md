@@ -13,11 +13,16 @@ Milyen kemény a víz nálad, mennyi benne a nitrát vagy az ólom, és hogyan v
 - **Négy kártya** grafikus szerkesztővel, ötféle stílussal és szabadon választható színnel. Követik a világos és a sötét témát.
 - **Érzékelők** a kiválasztott területekhez, előzményekkel. Automatizálásban is használhatók.
 
+<!-- ha-marketplace:exclude-start -->
 ## Telepítés
 
 Home Assistant 2026.2 vagy újabb kell hozzá.
 
 ### Marketplace-ből (Home Assistant 2026.11-től)
+
+[![Megnyitás a Home Assistantban](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=LouiS22&repository=ha-fovarosi-vizmuvek&category=integration)
+
+Vagy kézzel:
 
 1. **Beállítások > Marketplace > Hozzáadás hivatkozásból**: a **GitHub-hivatkozás** mezőbe illeszd be ezt a címet: `https://github.com/LouiS22/ha-fovarosi-vizmuvek`. Ha még nem kapcsoltad össze a GitHub-fiókoddal, előbb ezt kéri.
 2. Nyisd meg a listában a **Fővárosi Vízművek vízminőség** bejegyzést, és válaszd a **Telepítés** gombot.
@@ -32,8 +37,11 @@ Home Assistant 2026.2 vagy újabb kell hozzá.
 ### Kézzel
 
 Másold a `custom_components/fovarosi_vizmuvek` mappát a konfigurációs mappád `custom_components` könyvtárába, majd indítsd újra a Home Assistantot.
+<!-- ha-marketplace:exclude-end -->
 
 ## Beállítás
+
+[![Integráció hozzáadása](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=fovarosi_vizmuvek)
 
 1. **Beállítások > Eszközök és szolgáltatások > Integráció hozzáadása > Fővárosi Vízművek vízminőség**. Válaszd ki a nyelvet, majd a területeket.
 2. **Frissítsd az oldalt**: számítógépen Ctrl+F5, telefonon zárd be teljesen, majd nyisd meg újra az alkalmazást.
@@ -122,8 +130,10 @@ Töröld az integrációt az Eszközök és szolgáltatások oldalon, majd a Mar
 
 ## Tesztek
 
+Python 3.14 kell hozzájuk.
+
 ```
-pip install pytest-homeassistant-custom-component home-assistant-frontend
+pip install pytest-homeassistant home-assistant-frontend
 python -m pytest
 ```
 

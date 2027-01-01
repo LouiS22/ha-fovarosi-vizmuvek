@@ -3,7 +3,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
+from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.fovarosi_vizmuvek.const import DETAILS_URL, DOMAIN, QUALITY_URL
 from custom_components.fovarosi_vizmuvek.sensor import DESCRIPTIONS
